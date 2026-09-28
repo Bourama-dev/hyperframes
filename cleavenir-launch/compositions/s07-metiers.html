@@ -1,8 +1,8 @@
 <!doctype html><html lang="fr"><head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=1920,height=1080"/>
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700,800,900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
-<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#F8FAFC}
 #s07{position:relative;width:1920px;height:1080px;background:#F8FAFC;overflow:hidden}
@@ -10,7 +10,7 @@
 .app-left{position:absolute;left:0;top:0;width:540px;height:1080px;background:#F8FAFC;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 100px}
 .app-emoji{font-size:60px;margin-bottom:14px}
 .app-eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(233,30,140,.07);border:1px solid rgba(233,30,140,.18);border-radius:100px;padding:6px 14px;width:fit-content;margin-bottom:18px;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#E91E8C}
-.app-heading{font-family:"Satoshi",sans-serif;font-size:54px;line-height:.92;letter-spacing:-.02em;color:#0F172A;margin-bottom:16px;font-weight:800}
+.app-heading{font-family:"Outfit",sans-serif;font-size:54px;line-height:.92;letter-spacing:-.02em;color:#0F172A;margin-bottom:16px;font-weight:800}
 .app-body{font-family:"Inter",sans-serif;font-size:17px;line-height:1.6;color:#64748B;max-width:340px}
 .browser{position:absolute;left:560px;top:130px;width:1320px;height:810px;border-radius:14px;box-shadow:0 48px 140px rgba(15,23,42,.2);overflow:hidden;background:#fff}
 .b-chrome{height:46px;background:#F1F3F4;display:flex;align-items:center;padding:0 14px;gap:10px;border-bottom:1px solid #E2E8F0}
@@ -25,10 +25,12 @@
 #s7-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
 .m-card{background:#fff;border-radius:11px;padding:14px;border:1.5px solid #F1F5F9}
 .mc-ico{font-size:26px;margin-bottom:7px}
-.mc-t{font-family:"Satoshi",sans-serif;font-weight:700;font-size:14px;color:#0F172A;margin-bottom:3px}
+.mc-t{font-family:"Outfit",sans-serif;font-weight:700;font-size:14px;color:#0F172A;margin-bottom:3px}
 .mc-sal{font-family:"Inter",sans-serif;font-size:12px;color:#64748B;margin-bottom:6px}
 .mc-match{display:inline-flex;align-items:center;gap:4px;background:rgba(233,30,140,.08);color:#E91E8C;font-family:"Space Grotesk",sans-serif;font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px}
 #vignette{position:absolute;inset:0;pointer-events:none;z-index:90;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.1) 100%)}
+/* ui-zoom */.b-content{zoom:1.3;height:calc(764px / 1.3)}
+/* panel-scale */.app-body{font-size:21px;line-height:1.5;max-width:400px;color:#475569}.app-eyebrow{font-size:13px;padding:7px 16px}
 </style></head><body>
 <div id="s07" data-composition-id="s07-metiers" data-width="1920" data-height="1080" data-start="0" data-duration="3">
   <div class="app-left" id="s7-left">
@@ -65,7 +67,8 @@ tl.fromTo("#s7-left", { opacity:0, y:22 }, { opacity:1, y:0, duration:.26, ease:
 tl.fromTo("#s7-browser", { x:100, opacity:0 }, { x:0, opacity:1, duration:.3, ease:"power3.out" }, .04);
 var cards=["#s7-c1","#s7-c2","#s7-c3","#s7-c4","#s7-c5","#s7-c6"];
 cards.forEach(function(c,i){ tl.fromTo(c,{opacity:0,y:18},{opacity:1,y:0,duration:.2,ease:"expo.out"},.5+i*.08); });
-tl.to("#s07", { opacity:0, duration:.18, ease:"power2.in" }, 2.8);
 
+tl.fromTo("#s7-c1,#s7-c2,#s7-c3", { opacity:0, y:18 }, { opacity:1, y:0, duration:.45, stagger:.12, ease:"power3.out" }, .55);
+tl.fromTo("#s7-c4,#s7-c5,#s7-c6", { opacity:0, y:18 }, { opacity:1, y:0, duration:.45, stagger:.12, ease:"power3.out" }, 1.3);
 window.__timelines["s07-metiers"] = tl;
 </script></body></html>

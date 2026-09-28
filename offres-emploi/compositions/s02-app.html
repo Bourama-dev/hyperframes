@@ -41,6 +41,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
 .badge-new{font-family:"Inter",sans-serif;font-size:11px;font-weight:700;background:#22C55E;color:#fff;padding:5px 14px;border-radius:100px}
 .badge-match{font-family:"Inter",sans-serif;font-size:11px;font-weight:700;background:linear-gradient(135deg,#E91E8C,#06B6D4);color:#fff;padding:5px 14px;border-radius:100px}
 .btn-apply{background:#E91E8C;color:#fff;border:none;padding:11px 22px;border-radius:100px;font-family:"Outfit",sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+/* vertical-fill */.content{zoom:1.45}.search-row{zoom:1.3}
 </style>
 </head><body>
 <div id="s02" data-composition-id="s02-app" data-width="1080" data-height="1920" data-start="0" data-duration="3.5">
@@ -132,9 +133,8 @@ tl.fromTo("#app-header", { opacity:0, y:-30 }, { opacity:1, y:0, duration:.4, ea
 tl.to(cObj, { val:496000, duration:1.4, ease:"power2.out", onUpdate: function(){ document.getElementById("s02-counter").textContent = Math.round(cObj.val).toLocaleString("fr-FR"); } }, .3);
 tl.fromTo("#s02-search", { opacity:0, y:16 }, { opacity:1, y:0, duration:.3, ease:"power3.out" }, .5);
 tl.fromTo("#s02-sec", { opacity:0 }, { opacity:1, duration:.2 }, .8);
-tl.fromTo("#s02-c1", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"back.out(1.3)" }, .9);
-tl.fromTo("#s02-c2", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"back.out(1.3)" }, 1.04);
-tl.fromTo("#s02-c3", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"back.out(1.3)" }, 1.18);
-tl.to("#s02", { opacity:0, duration:.2, ease:"power2.in" }, 3.28);
+tl.fromTo("#s02-c1", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"power3.out" }, .9);
+tl.fromTo("#s02-c2", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"power3.out" }, 1.04);
+tl.fromTo("#s02-c3", { opacity:0, y:28 }, { opacity:1, y:0, duration:.28, ease:"power3.out" }, 1.18);
 window.__timelines["s02-app"] = tl;
 </script></body></html>

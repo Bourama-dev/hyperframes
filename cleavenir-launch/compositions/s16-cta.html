@@ -1,23 +1,23 @@
 <!doctype html><html lang="fr"><head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=1920,height=1080"/>
-<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700,800,900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
-<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#0A0F1E}
 #s16{position:relative;width:1920px;height:1080px;background:#0A0F1E;overflow:hidden}
 #s16-grad-tl{position:absolute;top:-180px;left:-180px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(233,30,140,.2) 0%,transparent 70%);pointer-events:none}
 #s16-grad-br{position:absolute;bottom:-200px;right:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.15) 0%,transparent 70%);pointer-events:none}
-#s16-ghost{position:absolute;right:-30px;bottom:-80px;font-family:"Satoshi",sans-serif;font-size:460px;line-height:1;color:rgba(233,30,140,.05);pointer-events:none;user-select:none;font-weight:800}
+#s16-ghost{position:absolute;right:-30px;bottom:-80px;font-family:"Outfit",sans-serif;font-size:460px;line-height:1;color:rgba(233,30,140,.05);pointer-events:none;user-select:none;font-weight:800}
 #s16-pad{display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;padding:0 220px}
 #s16-logo-row{display:flex;align-items:center;gap:14px;margin-bottom:28px;opacity:0}
 #s16-logo-svg{width:52px;height:56px}
-#s16-brand{font-family:"Satoshi",sans-serif;font-weight:800;font-size:38px;background:linear-gradient(135deg,#E91E8C,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#s16-brand{font-family:"Outfit",sans-serif;font-weight:800;font-size:38px;background:linear-gradient(135deg,#E91E8C,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 #s16-eyebrow{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:#E91E8C;margin-bottom:22px;opacity:0}
-#s16-cta{font-family:"Satoshi",sans-serif;font-size:150px;line-height:.86;letter-spacing:-.03em;color:#F8FAFC;margin-bottom:6px;opacity:0;position:relative}
+#s16-cta{font-family:"Outfit",sans-serif;font-size:150px;line-height:.86;letter-spacing:-.03em;color:#F8FAFC;margin-bottom:6px;opacity:0;position:relative}
 #s16-cta span{background:linear-gradient(135deg,#E91E8C,#06B6D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 /* shimmer */
-#s16-shimmer{position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-15deg);pointer-events:none}
+#s16-shimmer{position:absolute;top:0;left:0;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);pointer-events:none}
 #s16-rule{width:560px;height:3px;background:linear-gradient(90deg,#E91E8C,#06B6D4);transform-origin:left;margin-top:24px;margin-bottom:26px;border-radius:2px;opacity:0}
 #s16-url{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:38px;letter-spacing:.08em;color:#F8FAFC;margin-bottom:22px;opacity:0}
 #s16-trust{display:flex;gap:22px;opacity:0}
@@ -69,8 +69,9 @@ tl.fromTo("#s16-rule", { opacity:0, scaleX:0 }, { opacity:1, scaleX:1, duration:
 tl.fromTo("#s16-url", { opacity:0, y:10 }, { opacity:1, y:0, duration:.2, ease:"expo.out" }, .6);
 tl.fromTo("#s16-trust", { opacity:0, y:8 }, { opacity:1, y:0, duration:.2, ease:"sine.out" }, .76);
 /* shimmer passes */
-tl.fromTo("#s16-shimmer", { left:"-120%" }, { left:"160%", duration:.9, ease:"power1.inOut" }, .85);
-tl.fromTo("#s16-shimmer", { left:"-120%" }, { left:"160%", duration:.9, ease:"power1.inOut" }, 2.1);
+tl.set("#s16-shimmer", { xPercent:-200, skewX:-15 }, 0);
+tl.fromTo("#s16-shimmer", { xPercent:-200 }, { xPercent:267, duration:.9, ease:"power1.inOut", immediateRender:false }, .85);
+tl.fromTo("#s16-shimmer", { xPercent:-200 }, { xPercent:267, duration:.9, ease:"power1.inOut", immediateRender:false }, 2.1);
 /* Resolve: root resolve-cover handles final fade — just lighten background */
 tl.to("#s16", { background:"#F8FAFC", duration:1.5, ease:"power2.inOut" }, 2.5);
 tl.to("#s16-ghost,#s16-grad-tl,#s16-grad-br,#vignette", { opacity:0, duration:1.2, ease:"power2.inOut" }, 2.7);

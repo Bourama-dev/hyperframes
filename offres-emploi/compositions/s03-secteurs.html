@@ -55,9 +55,8 @@ gsap.set(cards, { opacity:0, y:40, scale:.92 });
 
 tl.fromTo("#s03-head", { opacity:0, y:-30 }, { opacity:1, y:0, duration:.4, ease:"power3.out" }, .05);
 cards.forEach(function(id, i) {
-  tl.fromTo(id, { opacity:0, y:40, scale:.92 }, { opacity:1, y:0, scale:1, duration:.3, ease:"back.out(1.5)" }, .35 + i * .07);
+  tl.fromTo(id, { opacity:0, y:40, scale:.92 }, { opacity:1, y:0, scale:1, duration:.3, ease:"power3.out" }, .35 + i * .07);
 });
-tl.to("#s03", { opacity:0, duration:.2, ease:"power2.in" }, 3.78);
 
 window.__timelines["s03-secteurs"] = tl;
 </script></body></html>

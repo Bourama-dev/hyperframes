@@ -7,27 +7,22 @@
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     html,body{width:1080px;height:1920px;overflow:hidden;background:#0D1117}
-    #flash-cover{position:fixed;inset:0;background:#fff;opacity:0;z-index:9999;pointer-events:none}
-    #grid-overlay{position:fixed;inset:0;pointer-events:none;z-index:9998;display:grid}
-    #grid-overlay .cell{background:#E91E8C;transform-origin:center center}
-    #bubble-overlay{position:fixed;inset:0;pointer-events:none;z-index:9997;overflow:hidden}
-    .bbl{position:absolute;border-radius:50%;transform-origin:center center}
+    #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F8FAFC}
+    #grain{position:absolute;inset:-60px;pointer-events:none;z-index:9000;opacity:.07;mix-blend-mode:multiply;
+      background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
     #resolve-cover{position:fixed;inset:0;background:#0A0F1E;opacity:0;z-index:10000;pointer-events:none}
   </style>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1080" data-height="1920">
 
-  <div id="slot-s01" class="clip" data-composition-id="s01-hook"     data-composition-src="compositions/s01-hook.html"     data-start="0"    data-duration="4"   data-track-index="1"></div>
-  <div id="slot-s02" class="clip" data-composition-id="s02-app"      data-composition-src="compositions/s02-app.html"      data-start="4"    data-duration="3.5" data-track-index="2"></div>
-  <div id="slot-s03" class="clip" data-composition-id="s03-secteurs" data-composition-src="compositions/s03-secteurs.html" data-start="7.5"  data-duration="4"   data-track-index="3"></div>
-  <div id="slot-s04" class="clip" data-composition-id="s04-match"    data-composition-src="compositions/s04-match.html"    data-start="11.5" data-duration="3.5" data-track-index="4"></div>
-  <div id="slot-s05" class="clip" data-composition-id="s05-postuler" data-composition-src="compositions/s05-postuler.html" data-start="15"   data-duration="4"   data-track-index="5"></div>
-  <div id="slot-s06" class="clip" data-composition-id="s06-cta"      data-composition-src="compositions/s06-cta.html"      data-start="19"   data-duration="5"   data-track-index="6"></div>
-
-  <div id="flash-cover"    data-layout-ignore></div>
-  <div id="grid-overlay"   data-layout-ignore></div>
-  <div id="bubble-overlay" data-layout-ignore></div>
+  <div id="slot-s01" class="clip" data-composition-id="s01-hook"     data-composition-src="compositions/s01-hook.html"     data-start="0"    data-duration="4.5"   data-track-index="1"></div>
+  <div id="slot-s02" class="clip" data-composition-id="s02-app"      data-composition-src="compositions/s02-app.html"      data-start="4"    data-duration="4" data-track-index="2"></div>
+  <div id="slot-s03" class="clip" data-composition-id="s03-secteurs" data-composition-src="compositions/s03-secteurs.html" data-start="7.5"  data-duration="4.5"   data-track-index="1"></div>
+  <div id="slot-s04" class="clip" data-composition-id="s04-match"    data-composition-src="compositions/s04-match.html"    data-start="11.5" data-duration="4" data-track-index="2"></div>
+  <div id="slot-s05" class="clip" data-composition-id="s05-postuler" data-composition-src="compositions/s05-postuler.html" data-start="15"   data-duration="4.5"   data-track-index="1"></div>
+  <div id="slot-s06" class="clip" data-composition-id="s06-cta"      data-composition-src="compositions/s06-cta.html"      data-start="19"   data-duration="5"   data-track-index="2"></div>
+  <div id="grain" data-layout-ignore></div>
   <div id="resolve-cover"  data-layout-ignore></div>
 
   <audio id="el-music"   class="clip" data-start="0"     data-duration="24"   data-track-index="0"  data-volume="0.32" src="assets/music.mp3"></audio>
@@ -55,70 +50,28 @@
 window.__timelines = window.__timelines || {};
 var tl = gsap.timeline({ paused: true });
 
-(function() {
-  var COLS = 9, ROWS = 16;
-  var grid = document.getElementById("grid-overlay");
-  grid.style.gridTemplateColumns = "repeat("+COLS+",1fr)";
-  grid.style.gridTemplateRows   = "repeat("+ROWS+",1fr)";
-  for (var i = 0; i < COLS * ROWS; i++) {
-    var cell = document.createElement("div");
-    cell.className = "cell";
-    grid.appendChild(cell);
-  }
-  gsap.set(".cell", { scale: 0 });
-})();
-
-function flash(t) {
-  tl.to("#flash-cover", { opacity:1, duration:.05, ease:"none" }, t);
-  tl.to("#flash-cover", { opacity:0, duration:.22, ease:"power2.out" }, t + .05);
+/* s01 → s02 · push LEFT (the current) */
+tl.to("#slot-s01", { x:-1080, duration:.5, ease:"power3.inOut" }, 4);
+tl.fromTo("#slot-s02", { x:1080 }, { x:0, duration:.5, ease:"power3.inOut" }, 4);
+/* s02 → s03 · push LEFT (the current) */
+tl.to("#slot-s02", { x:-1080, duration:.5, ease:"power3.inOut" }, 7.5);
+tl.fromTo("#slot-s03", { x:1080 }, { x:0, duration:.5, ease:"power3.inOut" }, 7.5);
+/* s03 → s04 · push LEFT (the current) */
+tl.to("#slot-s03", { x:-1080, duration:.5, ease:"power3.inOut" }, 11.5);
+tl.fromTo("#slot-s04", { x:1080 }, { x:0, duration:.5, ease:"power3.inOut" }, 11.5);
+/* s04 → s05 · push LEFT (the current) */
+tl.to("#slot-s04", { x:-1080, duration:.5, ease:"power3.inOut" }, 15);
+tl.fromTo("#slot-s05", { x:1080 }, { x:0, duration:.5, ease:"power3.inOut" }, 15);
+/* s05 → s06 · zoom-through (chapter turn to the CTA) */
+tl.to("#slot-s05", { scale:2.2, filter:"blur(12px)", duration:.5, ease:"power3.in" }, 19);
+tl.to("#slot-s05", { opacity:0, duration:.28, ease:"power2.in" }, 19.12);
+tl.fromTo("#slot-s06", { scale:.6, opacity:0, filter:"blur(12px)" }, { scale:1, opacity:1, filter:"blur(0px)", duration:.45, ease:"power3.out" }, 19.3);
+/* Film grain: stepped, index-hashed offsets (deterministic) */
+for (var g = 0; g < 288; g++) {
+  var h = Math.sin(g * 12.9898) * 43758.5453, r = h - Math.floor(h);
+  var h2 = Math.sin(g * 78.233) * 12543.123, r2 = h2 - Math.floor(h2);
+  tl.set("#grain", { x: Math.round(r * 120 - 60), y: Math.round(r2 * 120 - 60) }, g / 12);
 }
-
-function gridCover(t, from) {
-  tl.to(".cell", { scale:1, duration:.15, stagger:{ amount:.12, from:from||"center" }, ease:"power2.in" }, t);
-  tl.to(".cell", { scale:0, duration:.15, stagger:{ amount:.12, from:"edges" }, ease:"power2.out" }, t + .18);
-}
-
-(function() {
-  var bblData = [
-    { x:540,  y:960,  d:2400, color:"#EFEFEF" },
-    { x:0,    y:0,    d:1600, color:"#E91E8C" },
-    { x:1080, y:0,    d:1600, color:"#06B6D4" },
-    { x:1080, y:1920, d:1600, color:"#E91E8C" },
-    { x:0,    y:1920, d:1600, color:"#06B6D4" },
-    { x:540,  y:0,    d:1200, color:"#EFEFEF" },
-    { x:540,  y:1920, d:1200, color:"#EFEFEF" },
-  ];
-  var overlay = document.getElementById("bubble-overlay");
-  bblData.forEach(function(b, i) {
-    var el = document.createElement("div");
-    el.className = "bbl";
-    el.id = "bbl" + i;
-    el.style.width       = b.d + "px";
-    el.style.height      = b.d + "px";
-    el.style.left        = (b.x - b.d / 2) + "px";
-    el.style.top         = (b.y - b.d / 2) + "px";
-    el.style.background  = b.color;
-    overlay.appendChild(el);
-  });
-  gsap.set(".bbl", { scale: 0 });
-})();
-
-function bubbleWipe(t) {
-  tl.to(".bbl", { scale:1, duration:.18, stagger:{ amount:.12, from:"center" }, ease:"power3.in"  }, t);
-  tl.to(".bbl", { scale:0, duration:.16, stagger:{ amount:.10, from:"edges"  }, ease:"power3.out" }, t + .28);
-}
-
-/* S1→S2: flash */
-flash(3.92);
-/* S2→S3: flash */
-flash(7.42);
-/* S3→S4: grid wipe */
-gridCover(11.22, "center");
-/* S4→S5: flash */
-flash(14.92);
-tl.set("#flash-cover", { opacity: 0 }, 15.2);
-/* S5→S6: bubble wipe */
-bubbleWipe(18.92);
 /* Fin: resolve cover */
 tl.fromTo("#resolve-cover", { opacity:0 }, { opacity:1, duration:1.5, ease:"power2.inOut" }, 22.5);
 

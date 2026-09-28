@@ -1,4 +1,4 @@
-# STORYBOARD — CléAvenir Launch Video (100s, 30fps, 1920×1080)
+# STORYBOARD — CléAvenir Launch Video (54s, 30fps, 1920×1080)
 
 ## Palette & Typographie
 | Élément | Valeur |
@@ -8,29 +8,25 @@
 | Accent | #22C55E (green) |
 | Navy | #0F172A |
 | Background | #F8FAFC |
-| Font Headings | Syne 800 |
+| Font Headings | Outfit 800 |
 | Font Body | Inter 400/500 |
 | Font Badges | Space Grotesk 700 |
+## Direction de mouvement (v5 — doctrine HyperFrames)
+- **Un seul courant** : toutes les coupes poussent vers la GAUCHE (push-slide 0.5s, `power3.inOut`), les deux scènes bougent ensemble — jamais de fondu vers le vide.
+- **Vecteur réservé** : zoom-through (Z avant) uniquement aux deux tournants — S02→S03 (problème → solution) et S15→S16 (stats → CTA).
+- **Easings** : `power3.out` partout, aucun rebond (`back/elastic/bounce` bannis).
+- **Pas de respiration idle** : les scènes révèlent leur contenu par étapes (cartes S07/S09/S10/S14), puis tiennent.
+- **UI lisible** : contenu des navigateurs agrandi ×1.2–1.5 (CSS `zoom`), texte ≥ 17px effectifs.
+- **Curseur surdimensionné** (S03, S04) : glisse, clique, la cible réagit sur la même frame (+ SFX click).
+- **Finition** : grain film déterministe 7% sur toute la vidéo, résolution en blanc sur 1.5s.
 
-## Transitions
 | Cut | Type | Durée |
 |-----|------|-------|
-| S01→S02 | Flash blanc | 0.08s |
-| S02→S03 | Flash blanc | 0.08s |
-| S03→S04 | Flash blanc | 0.08s |
-| S04→S05 | Grid pixelate (noir, center) | 0.6s |
-| S05→S06 | Flash blanc | 0.08s |
-| S06→S07 | Flash blanc | 0.08s |
-| S07→S08 | Flash blanc | 0.08s |
-| S08→S09 | Grid pixelate (navy, edges) | 0.6s |
-| S09→S10 | Flash blanc | 0.08s |
-| S10→S11 | Flash blanc | 0.08s |
-| S11→S12 | Flash blanc | 0.08s |
-| S12→S13 | Grid pixelate (pink, random) | 0.6s |
-| S13→S14 | Flash blanc | 0.08s |
-| S14→S15 | Flash blanc | 0.08s |
-| S15→S16 | Flash blanc | 0.08s |
-| Resolve | Fade to white | 2.0s |
+| S01→S02, S03→…→S15 | Push LEFT | 0.5s |
+| S02→S03 | Zoom-through | 0.5s + 0.45s |
+| S15→S16 | Zoom-through | 0.5s + 0.45s |
+| Fin | Fade to white | 1.5s |
+
 
 ## Scènes
 

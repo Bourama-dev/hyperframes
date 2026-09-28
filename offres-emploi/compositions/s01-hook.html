@@ -45,7 +45,6 @@ var tl = gsap.timeline({ paused: true });
 gsap.set("#s01-center", { opacity:0, y:30 });
 gsap.set("#pill-grid .stat-pill", { opacity:0, y:24, scale:.9 });
 tl.fromTo("#s01-center", { opacity:0, y:30 }, { opacity:1, y:0, duration:.5, ease:"power3.out" }, 0);
-tl.fromTo("#pill-grid .stat-pill", { opacity:0, y:24, scale:.9 }, { opacity:1, y:0, scale:1, duration:.28, stagger:.07, ease:"back.out(1.4)" }, .5);
-tl.to("#s01", { opacity:0, duration:.2, ease:"power2.in" }, 3.78);
+tl.fromTo("#pill-grid .stat-pill", { opacity:0, y:24, scale:.9 }, { opacity:1, y:0, scale:1, duration:.28, stagger:.07, ease:"power3.out" }, .5);
 window.__timelines["s01-hook"] = tl;
 </script></body></html>

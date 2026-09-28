@@ -67,19 +67,17 @@ gsap.set("#ring1,#ring2", { opacity:0, scale:.7 });
 gsap.set("#s06-shimmer", { x:"-100%" });
 
 tl.fromTo("#ring1,#ring2", { opacity:0, scale:.7 }, { opacity:1, scale:1, duration:.8, stagger:.1, ease:"power3.out" }, 0);
-tl.fromTo("#nt1,#nt4", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"back.out(1.4)" }, .15);
-tl.fromTo("#nt2,#nt5", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"back.out(1.4)" }, .3);
-tl.fromTo("#nt3,#nt6", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"back.out(1.4)" }, .45);
+tl.fromTo("#nt1,#nt4", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"power3.out" }, .15);
+tl.fromTo("#nt2,#nt5", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"power3.out" }, .3);
+tl.fromTo("#nt3,#nt6", { opacity:0, scale:.85 }, { opacity:1, scale:1, duration:.3, stagger:.1, ease:"power3.out" }, .45);
 tl.fromTo("#s06-eyebrow", { opacity:0, y:-24 }, { opacity:1, y:0, duration:.3, ease:"power3.out" }, .3);
-tl.fromTo("#s06-title", { opacity:0, y:30, scale:.96 }, { opacity:1, y:0, scale:1, duration:.4, ease:"back.out(1.2)" }, .42);
+tl.fromTo("#s06-title", { opacity:0, y:30, scale:.96 }, { opacity:1, y:0, scale:1, duration:.4, ease:"power3.out" }, .42);
 tl.fromTo("#s06-count-line", { opacity:0 }, { opacity:1, duration:.3, ease:"power2.out" }, .64);
 tl.fromTo("#s06-cta-group", { opacity:0, y:20 }, { opacity:1, y:0, duration:.32, ease:"power3.out" }, .76);
 tl.fromTo("#s06-url", { opacity:0 }, { opacity:1, duration:.28, ease:"power2.out" }, .90);
 tl.fromTo("#s06-ft", { opacity:0 }, { opacity:1, duration:.28, ease:"power2.out" }, 1.0);
 tl.fromTo("#s06-shimmer", { x:"-100%" }, { x:"200%", duration:.7, ease:"power2.inOut" }, .95);
 tl.fromTo("#s06-shimmer", { x:"-100%" }, { x:"200%", immediateRender:false, duration:.7, ease:"power2.inOut" }, 2.3);
-tl.to("#nt1,#nt2,#nt3", { y:-8, duration:.6, ease:"sine.inOut", yoyo:true, repeat:3 }, 2.0);
-tl.to("#nt4,#nt5,#nt6", { y:8, duration:.6, ease:"sine.inOut", yoyo:true, repeat:3 }, 2.2);
 
 window.__timelines["s06-cta"] = tl;
 </script></body></html>
