@@ -47,3 +47,9 @@ python3 music/compose.py /tmp/trio.wav   # facultatif : regénérer la musique
 ./assemble.sh          # renders/trio-3-marques-9x16.mp4 (Pixabay)
 ./assemble.sh original # renders/trio-3-marques-9x16-musique-originale.mp4
 ```
+
+## Voix off (`VOIX=1 ./assemble.sh`)
+
+- Script et horaires : `voix/script-voix-off.md`. Génération locale : `python3 voix/make_voice.py fr-siwis-medium.onnx` (Piper 1.9, `pip install piper-tts`).
+- Voix : Piper « fr siwis medium » (github.com/rhasspy/piper, release v0.0.2), entraînée sur le corpus SIWIS, licence CC-BY 4.0 : usage commercial autorisé, attribution à SIWIS (Université d'Édimbourg) à garder dans les crédits du projet.
+- Mixage : voix compressée et éclaircie, fond (musique + bruitages) à -5 dB puis baissé d'environ 10 dB quand la voix parle (sidechain), -14 LUFS.

@@ -5,6 +5,7 @@
 #
 #   ./assemble.sh            musique Pixabay « Energetic Upbeat » (The_Mountain), 95 BPM
 #   ./assemble.sh original   piste originale music/trio-120bpm-60s.mp3, 120 BPM
+#   VOIX=1 ./assemble.sh     ajoute la voix off voix/voix-off-60s.wav (musique baissée dessous)
 #
 # Version Pixabay : les coupes sont recalées sur la grille de 95 BPM (1 temps = 0,63157 s).
 #   coupe Axya → Hakily     10,105 s = 16 temps  (dernière image de la partie Axya tenue 0,105 s)
@@ -42,7 +43,19 @@ else
     [0:a]atrim=77.135:103.03,asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=25.0:d=0.89[p2];
     [p1][p2]concat=n=2:v=0:a=1[m]" -map "[m]" -c:a pcm_s16le $R/music.wav
 fi
-# 3) mixage : musique + bruitages, -14 LUFS pour les réseaux
+# 3) mixage : musique + bruitages (+ voix off), -14 LUFS pour les réseaux
+if [ "${VOIX:-0}" = 1 ]; then
+  OUT=${OUT%.mp4}-voix-off.mp4
+  # voix : nettoyage, présence, compression ; musique : -5 dB de base et ducking piloté par la voix
+  ffmpeg -y -v error -i $R/concat.mkv -i $R/music.wav -i voix/voix-off-60s.wav -filter_complex "
+    [2:a]aresample=44100,highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=0.1:ratio=3:attack=5:release=120,volume=2.2,aformat=channel_layouts=stereo,asplit[v][key];
+    [1:a]volume=0.4[m];[0:a]volume=0.55[s];
+    [s][m]amix=inputs=2:duration=first:normalize=0[bg0];
+    [bg0][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[bg];
+    [bg][v]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=11[a]" \
+    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 256k -ar 44100 -t 60 -movflags +faststart $OUT
+  echo "OK : $OUT"; exit 0
+fi
 ffmpeg -y -v error -i $R/concat.mkv -i $R/music.wav -filter_complex \
   "[0:a]volume=0.8[s];[1:a]volume=0.7[m];[s][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.0:LRA=11[a]" \
   -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 256k -ar 44100 -t 60 -movflags +faststart $OUT
