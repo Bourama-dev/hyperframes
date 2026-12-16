@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=block" rel="stylesheet" />
+    <script src="node_modules/gsap/dist/gsap.min.js"></script>
+    <style>
+      /* Palette Hakily : les composants du registre lisent ces variables */
+      :root {
+        --ground: #081328;
+        --fg: #ffffff;
+        --muted: #b9c6e0;
+        --brand: #00d1c2;   /* accent "green" des composants -> turquoise Hakily */
+        --accent: #006cff;  /* accent "blue" -> bleu Hakily */
+        --accent-2: #00d1c2;
+        --font-display: "Montserrat", sans-serif;
+        --font-body: "Montserrat", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); }
+      .bg { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+      .halo { position: absolute; width: 1200px; height: 1200px; border-radius: 50%; filter: blur(40px); }
+      #halo-blue { left: -350px; top: -100px; background: radial-gradient(circle, #006cff66 0%, #006cff00 65%); }
+      #halo-teal { left: 250px; top: 900px; background: radial-gradient(circle, #00d1c266 0%, #00d1c200 65%); }
+      .layer { position: absolute; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <!-- Fond animé (piste 0) -->
+      <div id="bg" class="clip bg" data-start="0" data-duration="10" data-track-index="0">
+        <div id="halo-blue" class="halo"></div>
+        <div id="halo-teal" class="halo"></div>
+      </div>
+
+      <!-- Accroche : composant registre "headline-slam" -->
+      <div id="hook" class="clip layer" data-composition-id="hook" data-composition-src="compositions/components/headline-slam.html"
+        data-start="0" data-duration="3.2" data-track-index="1"
+        data-variable-values='{"text":"Vitesse Hakily","accent_word_index":1,"accent":"green"}'></div>
+
+      <!-- Chiffre clé : composant "count-up" -->
+      <div id="stat" class="clip layer" data-composition-id="stat" data-composition-src="compositions/components/count-up.html"
+        data-start="3.2" data-duration="3" data-track-index="1"
+        data-variable-values='{"start":0,"end":87,"suffix":"%","accent":"green","glow":true,"exit":"up"}'></div>
+
+      <!-- Appel à l'action : composant "cta-lockup" -->
+      <div id="cta" class="clip layer" data-composition-id="cta" data-composition-src="compositions/components/cta-lockup.html"
+        data-start="6.2" data-duration="3.8" data-track-index="1"
+        data-variable-values='{"action_line":"87% de temps gagné","button_label":"Essayer gratuitement","microcopy":"hakily.fr","accent":"green"}'></div>
+
+      <!-- Carte d'abonnement TikTok : bloc "tiktok-follow" -->
+      <div id="follow" class="clip layer" data-composition-id="tiktok-follow" data-composition-src="compositions/tiktok-follow.html"
+        data-start="6.6" data-duration="3.4" data-track-index="2"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // Dérive lente des halos (déterministe)
+      tl.to("#halo-blue", { x: 220, y: 180, duration: 10, ease: "sine.inOut" }, 0);
+      tl.to("#halo-teal", { x: -260, y: -220, duration: 10, ease: "sine.inOut" }, 0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
