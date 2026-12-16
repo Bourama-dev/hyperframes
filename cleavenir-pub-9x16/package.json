@@ -1,0 +1,13 @@
+{
+  "name": "cleavenir-pub-9x16",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.46 preview",
+    "check": "npx --yes hyperframes@0.10.46 check",
+    "render": "npx --yes hyperframes@0.10.46 render --output renders/cleavenir-pub-9x16.mp4"
+  },
+  "dependencies": {
+    "gsap": "3.15.0"
+  }
+}

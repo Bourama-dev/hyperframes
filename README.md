@@ -21,6 +21,7 @@ Ce dépôt contient les compositions HyperFrames organisées par projet.
 | Projet | Durée | Scènes | Description |
 |--------|-------|--------|-------------|
 | [cleavenir-launch](./cleavenir-launch/) | 100s | 16 | Vidéo de lancement CléAvenir — orientation IA |
+| [cleavenir-pub-9x16](./cleavenir-pub-9x16/) | 17s | 9 | Pub motion design 9:16 CléAvenir (charte du site, mascotte Cléo, téléphone 3D, carrousel métiers) |
 | [hakily-promo](./hakily-promo/) | 10s | 4 | Starter pub 9:16 aux couleurs Hakily (blocs du registre : headline-slam, count-up, cta-lockup, tiktok-follow) |
 
 ## Rendu local
