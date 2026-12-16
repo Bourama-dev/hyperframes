@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=1080, height=1920" />
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Inter:wght@500;600;700&display=block" rel="stylesheet" />
 <script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
 <style>
 /* ===== Charte CléAvenir (relevée sur cleavenir.com le 16/12/2026) ===== */
 :root{
@@ -35,6 +36,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
 #b2{width:1000px;height:1000px;left:420px;top:300px;background:radial-gradient(circle,#7C3AED40 0%,#7C3AED00 70%)}
 #b3{width:1000px;height:1000px;left:-200px;top:1100px;background:radial-gradient(circle,#00B4D845 0%,#00B4D800 70%)}
 #b4{width:700px;height:700px;left:600px;top:1300px;background:radial-gradient(circle,#4F46E535 0%,#4F46E500 70%)}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
 #grain{position:absolute;inset:-40px;opacity:.06;mix-blend-mode:multiply;pointer-events:none}
 
 /* S1 */
@@ -137,23 +139,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
     <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div><div id="b4" class="blob"></div>
   </div>
 
+  <!-- ============ 3D three.js : canevas arrière (sous le HTML) ============ -->
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="17" data-track-index="16" width="1080" height="1920"></canvas>
+
   <!-- ============ S1 : accroche, l'arbre se dessine ============ -->
   <div id="s1" class="clip layer" data-start="0" data-duration="2.12" data-track-index="1">
-    <div id="conf1"></div>
-    <svg id="tree1" viewBox="0 0 512 512" fill="none">
-      <defs>
-        <linearGradient id="t1m" x1="256" y1="480" x2="256" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#FF4757"/><stop offset="1" stop-color="#FF6B7A"/></linearGradient>
-        <linearGradient id="t1t" x1="256" y1="450" x2="256" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#FF4757"/><stop offset="1" stop-color="#A020F0"/></linearGradient>
-      </defs>
-      <g stroke="url(#t1t)" stroke-width="40" stroke-linecap="round">
-        <path class="t1s" d="M256 430V180"/><path class="t1s" d="M256 330L150 240"/><path class="t1s" d="M256 280L380 200"/><path class="t1s" d="M256 230L200 130"/><path class="t1s" d="M256 180L350 100"/>
-      </g>
-      <circle id="t1root" cx="256" cy="430" r="45" fill="url(#t1m)"/>
-      <circle class="t1l" cx="150" cy="240" r="40" fill="#1DD1A1"/>
-      <circle class="t1l" id="t1leaf" cx="380" cy="200" r="40" fill="#1DD1A1"/>
-      <circle class="t1l" cx="200" cy="130" r="40" fill="#2ED573"/>
-      <circle class="t1l" cx="350" cy="100" r="40" fill="#2ED573"/>
-    </svg>
     <div id="h1" class="headline" style="top:1150px">
       <div class="word small" id="h1a" style="font-size:78px">Quel</div><br/>
       <div class="word big ga" id="h1b">métier ?</div>
@@ -228,9 +218,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
   <div id="s4" class="clip layer" data-start="5.45" data-duration="2.1" data-track-index="6">
     <div id="s4bg"></div>
     <div id="sweep"></div>
-    <svg class="radar" id="rad1" width="820" height="820" viewBox="0 0 820 820"><circle cx="410" cy="410" r="400" fill="none" stroke="#7C3AED" stroke-width="4" stroke-dasharray="6 22" opacity=".8"/></svg>
-    <svg class="radar" id="rad2" width="600" height="600" viewBox="0 0 600 600"><circle cx="300" cy="300" r="290" fill="none" stroke="#00B4D8" stroke-width="3" stroke-dasharray="80 30" opacity=".6"/></svg>
-    <div id="bits"></div>
     <img id="cleo2" src="assets/cleo-ordinateur.webp" class="abs" style="left:540px;top:1000px;width:600px" />
     <div id="chips"></div>
     <div class="headline" style="top:200px">
@@ -238,8 +225,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
       <div class="word big ga" id="h4b">analyse</div>
     </div>
   </div>
-  <!-- tunnel d'anneaux (transition téléphone -> IA) -->
-  <div id="tunnel" class="clip layer" data-start="5.3" data-duration="0.75" data-track-index="7"></div>
 
   <!-- ============ S5 : carrousel de métiers ============ -->
   <div id="s5" class="clip layer" data-start="7.35" data-duration="2.0" data-track-index="8">
@@ -248,7 +233,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
       <div class="word big gb" id="h5b">ta voie</div>
     </div>
     <div id="floor"></div>
-    <div id="carousel" class="abs" style="left:540px;top:1010px"></div>
     <img id="cleo3" src="assets/cleo-presente.webp" class="abs" style="left:0;top:1330px;width:330px" />
   </div>
 
@@ -286,7 +270,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
     <div class="glossring" id="g1" style="left:-260px;top:-200px;width:900px;height:900px"></div>
     <div class="glossring" id="g2" style="left:520px;top:1150px;width:900px;height:900px"></div>
     <div id="bubs"></div>
-    <div id="conf7"></div>
     <div class="headline" style="top:520px">
       <div class="word big white" id="h7n" style="font-size:300px;letter-spacing:-10px">0 %</div><br/>
       <div class="word big white" id="h7a" style="font-size:170px">gratuit</div>
@@ -314,18 +297,6 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
   <!-- ============ S9 : plan de fin ============ -->
   <div id="s9" class="clip layer" data-start="14.95" data-duration="2.05" data-track-index="12">
     <div id="conf9"></div>
-    <svg id="tree9" class="abs" viewBox="0 0 512 512" fill="none" style="left:430px;top:330px;width:220px;height:220px">
-      <defs>
-        <linearGradient id="t9m" x1="256" y1="480" x2="256" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#FF4757"/><stop offset="1" stop-color="#FF6B7A"/></linearGradient>
-        <linearGradient id="t9t" x1="256" y1="450" x2="256" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#FF4757"/><stop offset="1" stop-color="#A020F0"/></linearGradient>
-      </defs>
-      <g stroke="url(#t9t)" stroke-width="40" stroke-linecap="round">
-        <path class="t9s" d="M256 430V180"/><path class="t9s" d="M256 330L150 240"/><path class="t9s" d="M256 280L380 200"/><path class="t9s" d="M256 230L200 130"/><path class="t9s" d="M256 180L350 100"/>
-      </g>
-      <circle id="t9root" cx="256" cy="430" r="45" fill="url(#t9m)"/>
-      <circle class="t9l" cx="150" cy="240" r="40" fill="#1DD1A1"/><circle class="t9l" cx="380" cy="200" r="40" fill="#1DD1A1"/>
-      <circle class="t9l" cx="200" cy="130" r="40" fill="#2ED573"/><circle class="t9l" cx="350" cy="100" r="40" fill="#2ED573"/>
-    </svg>
     <div class="headline" style="top:590px;overflow:hidden;height:200px">
       <div class="big gb" id="wm" style="font-size:168px;letter-spacing:-5px">CléAvenir</div>
     </div>
@@ -338,6 +309,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
     </div>
     <img id="cleo5" src="assets/cleo-bienvenue.webp" class="abs" style="left:540px;top:1890px;width:520px;transform-origin:50% 100%" />
   </div>
+
+  <!-- ============ 3D three.js : canevas avant (rubans et anneaux qui passent devant) ============ -->
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="17" data-track-index="17" width="1080" height="1920"></canvas>
 
   <!-- flash blanc (ruptures nettes) + grain -->
   <div id="fx" class="clip layer" data-start="0" data-duration="17" data-track-index="15" style="pointer-events:none">
@@ -354,8 +328,8 @@ const R = rng(20261216);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PAL = ["#EC4899","#7C3AED","#4F46E5","#00B4D8","#1DD1A1","#2ED573","#FF4757","#E91E8C"];
 const tl = gsap.timeline({ paused: true });
-gsap.set("#morph",{x:676,y:639});
-gsap.set(["#morph",".ring","#sweep",".radar","#btn","#cleo2"],{xPercent:-50,yPercent:-50});
+gsap.set("#morph",{x:540,y:960,opacity:0});
+gsap.set(["#morph",".ring","#sweep","#btn","#cleo2"],{xPercent:-50,yPercent:-50});
 gsap.set("#cleo4",{y:900});
 gsap.set(["#cleo1","#cleo5"],{xPercent:-50,yPercent:-100,transformOrigin:"50% 100%"});
 
@@ -367,32 +341,17 @@ tl.to("#b4",{x:-280,y:-200,scale:1.2,duration:17,ease:"sine.inOut"},0);
 tl.to("#grain",{x:-40,y:-40,duration:17,ease:"steps(204)"},0);
 
 /* ---------- S1 : l'arbre CléAvenir se dessine (0 - 2,1 s) ---------- */
-$$(".t1s").forEach((p,i)=>{const L=p.getTotalLength();gsap.set(p,{strokeDasharray:L,strokeDashoffset:L});
-  tl.to(p,{strokeDashoffset:0,duration:i?0.38:0.5,ease:"power2.inOut"}, i?0.28+i*0.12:0.05);});
-tl.from("#t1root",{scale:0,transformOrigin:"256px 430px",duration:.45,ease:"back.out(3)"},0.0);
-$$(".t1l").forEach((c,i)=>{const cx=c.getAttribute("cx"),cy=c.getAttribute("cy");
-  tl.from(c,{scale:0,transformOrigin:cx+"px "+cy+"px",duration:.42,ease:"back.out(3.5)"},0.62+i*0.1);
-  tl.to(c,{scale:1.12,transformOrigin:cx+"px "+cy+"px",duration:.35,yoyo:true,repeat:1,ease:"sine.inOut"},1.1+i*0.08);});
-tl.fromTo("#tree1",{scale:.82,rotation:-6,y:60},{scale:1.04,rotation:3,y:0,duration:1.75,ease:"power2.out"},0);
-// confettis qui jaillissent des feuilles
-(function(){const box=$("#conf1");for(let i=0;i<34;i++){const d=document.createElement("div");d.className="conf";
-  const w=10+R()*16,h=R()<.5?w:w*2.2;Object.assign(d.style,{width:w+"px",height:h+"px",left:"540px",top:"640px",background:PAL[i%PAL.length],opacity:0,borderRadius:R()<.4?"50%":"5px"});box.appendChild(d);
-  const a=R()*Math.PI*2,dist=300+R()*420,ey=Math.sin(a)*dist*0.9-120;
-  tl.fromTo(d,{x:0,y:0,opacity:1,rotation:0,scale:.4},{x:Math.cos(a)*dist,y:ey,rotation:(R()-.5)*720,scale:1,duration:1.1+R()*.5,ease:"power3.out"},0.95+R()*.15);
-  tl.to(d,{y:ey+180,opacity:0,duration:.35,ease:"power1.in"},1.75);}})();
 // texte mot par mot
 tl.fromTo("#h1a",{y:60,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.4,ease:"power3.out"},0.3);
 tl.fromTo("#h1b",{scale:1.8,opacity:0,filter:"blur(24px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.42,ease:"back.out(2)"},0.55);
 tl.to("#h1",{scale:1.06,duration:1.1,ease:"sine.inOut"},0.9);
 tl.to(["#h1a","#h1b"],{y:-220,opacity:0,filter:"blur(20px)",duration:.3,ease:"power3.in",stagger:.04},1.72);
-tl.to("#tree1",{opacity:0,scale:1.3,filter:"blur(10px)",duration:.3,ease:"power2.in"},1.78);
-tl.set("#t1leaf",{opacity:0},1.72);
 
 /* ---------- MORPH : la feuille devient le disque de Cléo (1,72 - 2,55 s) ---------- */
-tl.set("#morph",{opacity:1},1.7);
-tl.fromTo("#morph",{width:88,height:88,borderRadius:44,x:676,y:639},{width:2600,height:2600,borderRadius:1300,x:540,y:960,duration:.38,ease:"power3.in"},1.72);
-tl.to("#morph",{width:640,height:640,borderRadius:320,x:540,y:860,duration:.5,ease:"power3.out"},2.1);
-tl.to("#m-grad",{opacity:1,duration:.45,ease:"none"},2.05);
+tl.set("#morph",{opacity:1},2.05);
+tl.fromTo("#morph",{width:2600,height:2600,borderRadius:1300,x:540,y:960},{width:2600,height:2600,borderRadius:1300,x:540,y:960,duration:.04,ease:"none"},2.04);
+tl.to("#morph",{width:640,height:640,borderRadius:320,x:540,y:860,duration:.48,ease:"power3.out"},2.1);
+tl.to("#m-grad",{opacity:1,duration:.42,ease:"none"},2.1);
 tl.to("#morph",{rotation:8,duration:.48,ease:"sine.inOut",yoyo:true,repeat:1},2.56);
 
 /* ---------- S2 : Cléo fait coucou (2,1 - 3,8 s) ---------- */
@@ -449,24 +408,14 @@ tl.to(["#h3a","#h3b","#clock"],{y:-200,opacity:0,filter:"blur(16px)",duration:.2
 // sortie : le téléphone pivote sur la tranche
 tl.to("#morph",{rotationY:90,scale:1.15,filter:"blur(6px)",duration:.3,ease:"power3.in"},5.32);
 
-/* ---------- tunnel d'anneaux (5,3 - 6,05 s) ---------- */
-(function(){const box=$("#tunnel");for(let i=0;i<7;i++){const d=document.createElement("div");d.className="tun";gsap.set(d,{xPercent:-50,yPercent:-50});
-  d.style.borderColor=["#EC4899","#7C3AED","#00B4D8","#4F46E5"][i%4];box.appendChild(d);
-  tl.fromTo(d,{width:40,height:40,opacity:1,borderWidth:6},{width:2600,height:2600,borderWidth:60,opacity:.0,duration:.6,ease:"power2.in"},5.32+i*0.045);}})();
 tl.fromTo("#s4bg",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:.4,ease:"power3.in"},5.45);
 
 /* ---------- S4 : Cléo analyse ton profil (5,6 - 7,4 s) ---------- */
 tl.fromTo("#cleo2",{scale:.2,opacity:0,rotation:-15},{scale:1,opacity:1,rotation:0,duration:.5,ease:"back.out(2)"},5.7);
 tl.to("#cleo2",{y:-18,duration:.45,yoyo:true,repeat:2,ease:"sine.inOut"},6.2);
 tl.fromTo("#sweep",{rotation:0,opacity:0},{rotation:540,opacity:1,duration:1.6,ease:"none"},5.75);
-tl.fromTo("#rad1",{scale:.5,opacity:0,rotation:0},{scale:1,opacity:1,rotation:90,duration:1.6,ease:"power2.out"},5.7);
-tl.fromTo("#rad2",{scale:.5,opacity:0,rotation:0},{scale:1,opacity:1,rotation:-120,duration:1.6,ease:"power2.out"},5.78);
 tl.fromTo("#h4a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},5.85);
 tl.fromTo("#h4b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},6.02);
-// particules de données qui montent
-(function(){const box=$("#bits");for(let i=0;i<40;i++){const d=document.createElement("div");d.className="bit";
-  const s=4+R()*10;Object.assign(d.style,{width:s+"px",height:s+"px",left:(R()*1080)+"px",top:(700+R()*1000)+"px",background:R()<.5?"#00B4D8":"#EC4899",opacity:0});box.appendChild(d);
-  tl.fromTo(d,{y:0,opacity:0},{y:-300-R()*400,opacity:.9,duration:1.6,ease:"none"},5.6+R()*.3);}})();
 // pastilles qui orbitent (orbite 3D calculée -> rendu déterministe)
 (function(){const labels=[["Intérêts","#EC4899"],["Valeurs","#7C3AED"],["Compétences","#00B4D8"],["Affinités","#4F46E5"]];
   const box=$("#chips");const els=labels.map(([t,c])=>{const d=document.createElement("div");d.className="chip";d.textContent=t;d.style.background=c;box.appendChild(d);return d;});
@@ -485,32 +434,7 @@ tl.to(["#h4a","#h4b"],{y:-200,opacity:0,filter:"blur(16px)",duration:.25,ease:"p
 tl.to("#flash",{opacity:1,duration:.08},7.3);
 tl.to("#flash",{opacity:0,duration:.3,ease:"power2.out"},7.4);
 
-/* ---------- S5 : carrousel de fiches métiers (7,4 - 9,3 s) ---------- */
-(function(){
-  const icons={
-    sante:'<path d="M12 21s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6C19 16.5 12 21 12 21z"/>',
-    num:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
-    bat:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
-    com:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',
-    art:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>',
-    env:'<path d="M5 19c8 1 14-5 14-14-9 0-15 6-14 14zM5 19l7-7"/>',
-    tra:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1"/>',
-    edu:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5"/>'};
-  const data=[["Santé","sante","#EC4899"],["Numérique","num","#4F46E5"],["Bâtiment","bat","#FF4757"],["Commerce","com","#7C3AED"],["Design","art","#E91E8C"],["Environnement","env","#1DD1A1"],["Transport","tra","#00B4D8"],["Éducation","edu","#2ED573"]];
-  const box=$("#carousel");
-  const cards=data.map(([t,ic,c])=>{const d=document.createElement("div");d.className="card";
-    d.innerHTML=`<div class="ic" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${icons[ic]}</svg></div><h4 style="font-size:${t.length>10?36:46}px">${t}</h4><span class="tag">Salaires</span><span class="tag">Débouchés</span><span class="tag">Évolutions</span><div class="rome">FICHE MÉTIER</div>`;
-    box.appendChild(d);return d;});
-  const st={a:0,r:0,o:0,blur:0};
-  const place=()=>cards.forEach((el,i)=>{const th=st.a+i*Math.PI*2/cards.length;const z=Math.cos(th);const x=Math.sin(th)*470*st.r;
-    const s=(.72+.46*(z+1)/2)*(.4+.6*st.r);const rotY=-Math.sin(th)*38;
-    el.style.transform=`translate(${x}px,0) translate(-50%,-50%) perspective(1200px) rotateY(${rotY}deg) scale(${s})`;
-    el.style.zIndex=Math.round((z+1)*50);el.style.opacity=st.o*(.35+.65*(z+1)/2);el.style.filter=`blur(${(1-(z+1)/2)*5+st.blur}px)`;});
-  tl.call(place,null,7.36);
-  tl.to(st,{r:1,o:1,duration:.55,ease:"back.out(1.4)",onUpdate:place},7.38);
-  tl.fromTo(st,{a:-1.2},{a:Math.PI*1.1,duration:1.6,ease:"power1.inOut",onUpdate:place,immediateRender:false},7.38);
-  tl.to(st,{a:Math.PI*2.7,blur:10,duration:.3,ease:"power3.in",onUpdate:place},9.0);
-})();
+/* ---------- S5 : carrousel de fiches métiers (7,4 - 9,3 s) : en 3D dans assets/scene3d.js ---------- */
 tl.fromTo("#h5a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},7.45);
 tl.fromTo("#h5b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},7.6);
 tl.fromTo("#floor",{scaleX:.3,opacity:0},{scaleX:1,opacity:1,duration:.6},7.4);
@@ -545,11 +469,6 @@ tl.to(cnt,{v:100,duration:.65,ease:"power2.out",onUpdate:()=>{$("#h7n").textCont
 tl.call(()=>{$("#h7n").textContent=Math.round(cnt.v)+" %"},null,11.19);
 tl.to("#h7n",{scale:1.08,duration:.12,yoyo:true,repeat:1},11.85);
 tl.fromTo("#h7a",{y:120,opacity:0,filter:"blur(20px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"back.out(2.2)"},11.88);
-(function(){const box=$("#conf7");for(let i=0;i<40;i++){const d=document.createElement("div");d.className="conf";
-  const w=12+R()*16;Object.assign(d.style,{width:w+"px",height:(R()<.5?w:w*2)+"px",left:"540px",top:"760px",background:["#fff","#FFE45E","#1DD1A1","#fff","#4F46E5"][i%5],opacity:0});box.appendChild(d);
-  const a=R()*Math.PI*2,dist=350+R()*450,ey=Math.sin(a)*dist;
-  tl.fromTo(d,{x:0,y:0,opacity:1,rotation:0},{x:Math.cos(a)*dist,y:ey,rotation:(R()-.5)*900,duration:1.0+R()*.5,ease:"power3.out"},11.88);
-  tl.to(d,{y:ey+260,opacity:0,duration:.45,ease:"power1.in"},12.85+R()*.25);}})();
 tl.fromTo("#cleo4",{y:900,rotation:15},{y:0,rotation:0,duration:.45,ease:"back.out(1.8)"},11.95);
 tl.to("#cleo4",{y:-50,duration:.22,yoyo:true,repeat:3,ease:"power1.out"},12.45);
 // le mot change : sans abonnement -> sans carte bancaire
@@ -572,11 +491,6 @@ tl.to("#h8c",{scale:1.05,duration:.4,ease:"sine.inOut"},14.5);
 tl.to(["#h8a","#h8b","#h8c","#uline"],{y:-120,opacity:0,filter:"blur(14px)",duration:.3,ease:"power3.in"},14.9);
 
 /* ---------- S9 : plan de fin (15 - 17 s) ---------- */
-$$(".t9s").forEach((p,i)=>{const L=p.getTotalLength();gsap.set(p,{strokeDasharray:L,strokeDashoffset:L});
-  tl.to(p,{strokeDashoffset:0,duration:i?.25:.32,ease:"power2.out"},i?15.12+i*.06:15.0);});
-tl.from("#t9root",{scale:0,transformOrigin:"256px 430px",duration:.3,ease:"back.out(3)"},14.98);
-$$(".t9l").forEach((c,i)=>{tl.from(c,{scale:0,transformOrigin:c.getAttribute("cx")+"px "+c.getAttribute("cy")+"px",duration:.3,ease:"back.out(3.5)"},15.3+i*.06);});
-tl.to("#tree9",{rotation:4,y:-10,duration:.8,yoyo:true,repeat:1,ease:"sine.inOut"},15.4);
 tl.fromTo("#wm",{yPercent:110},{yPercent:0,duration:.45,ease:"power3.out"},15.2);
 tl.fromTo("#tag9",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power2.out"},15.45);
 tl.fromTo("#btn",{scale:0,opacity:0},{scale:1,opacity:1,duration:.45,ease:"back.out(2.2)"},15.55);
@@ -596,5 +510,6 @@ tl.fromTo("#flash",{opacity:.9},{opacity:0,duration:.25,ease:"power2.out"},0);
 window.__timelines["main"] = tl;
 tl.seek(0);
 </script>
+<script src="assets/scene3d.js"></script>
 </body>
 </html>

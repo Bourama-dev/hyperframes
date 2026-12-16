@@ -23,6 +23,26 @@ simulateur d'entretien, offres d'emploi, plan d'action, 100 % gratuit, sans abon
 | 13,4–15 s | Moment calme : « Prêt à dessiner » puis « ton avenir ? » souligné au crayon | Fondu flou vers le haut |
 | 15–17 s | Plan de fin : arbre redessiné, CléAvenir, « L'IA au service de ton avenir », bouton « Faire le test gratuit » avec reflet, cleavenir.com, Cléo bras ouverts | Fin de la musique |
 
+## Couche 3D (three.js 0.170, en local)
+
+`assets/scene3d.js` dessine la 3D dans deux canevas WebGL : `#c3b` derrière le HTML et `#c3f` devant.
+Les rubans et anneaux sont coupés par un plan z = 0 : leur moitié arrière passe derrière le téléphone et Cléo, leur moitié avant passe devant.
+Tout est calculé à partir du temps de la timeline GSAP, donc chaque image est identique d'un rendu à l'autre, même avec plusieurs processus de rendu.
+
+| Temps | Objets 3D |
+|---|---|
+| 0–2,1 s | Logo-arbre en tubes brillants qui pousse, 2 rubans en spirale, confettis 3D ; une feuille fonce vers la caméra et devient le disque de Cléo |
+| 2,3–3,6 s | 2 anneaux en gyroscope autour de Cléo |
+| 3,6–5,5 s | 3 rubans qui s'enroulent autour du téléphone + anneaux qui pulsent derrière |
+| 5,3–6 s | Tunnel de 11 anneaux traversé par la caméra |
+| 5,6–7,3 s | Gyroscope à 3 anneaux autour de Cléo + poussière de données |
+| 7,4–9,3 s | Carrousel de 8 fiches métiers en vraie 3D avec reflet au sol, accélération floue en sortie |
+| 9,3–11,1 s | Formes brillantes qui flottent autour des cartes |
+| 11,9–13,3 s | Confettis 3D du « 100 % gratuit » |
+| 15–17 s | Logo-arbre 3D qui repousse + anneau en orbite |
+
+`assets/vendor/three-bundle.js` vient de `npm run build:three` (three + RoomEnvironment en un seul script classique). Les appels `Math.random` et `requestAnimationFrame` inutilisés de three y sont remplacés pour que `hyperframes lint` reste propre ; refaire ce remplacement après une reconstruction.
+
 Audio : musique et bruitages repris de `offres-emploi/assets` (musique coupée à 17 s avec fondu).
 
 Rendu :
