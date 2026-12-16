@@ -24,6 +24,7 @@ Ce dépôt contient les compositions HyperFrames organisées par projet.
 | [cleavenir-pub-9x16](./cleavenir-pub-9x16/) | 17s | 9 | Pub motion design 9:16 CléAvenir (charte du site, mascotte Cléo, téléphone 3D, carrousel métiers) |
 | [hakily-promo](./hakily-promo/) | 10s | 4 | Starter pub 9:16 aux couleurs Hakily (blocs du registre : headline-slam, count-up, cta-lockup, tiktok-follow) |
 | [axya-pub-9x16](./axya-pub-9x16/) | 18s | 9 | Pub motion design 9:16 Axya Group, 3D three.js |
+| [trio-pub-9x16](./trio-pub-9x16/) | 60s | 4 parties, 30 temps forts | Vidéo 9:16 des 3 sites (Axya Group, Hakily, CléAvenir), 3D three.js, musique Pixabay « Energetic Upbeat » (non versionnée) + variante musique originale |
 
 ## Rendu local
 

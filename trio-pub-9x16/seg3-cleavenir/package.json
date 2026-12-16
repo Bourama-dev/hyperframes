@@ -1,0 +1,18 @@
+{
+  "name": "trio-seg3-cleavenir",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.46 preview",
+    "check": "npx --yes hyperframes@0.10.46 check",
+    "render": "npx --yes hyperframes@0.10.46 render --output renders/trio-seg3-cleavenir.mp4",
+    "build:three": "esbuild assets/vendor/three-entry.js --bundle --minify --format=iife --outfile=assets/vendor/three-bundle.js"
+  },
+  "dependencies": {
+    "gsap": "3.15.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

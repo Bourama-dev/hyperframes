@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800;900&family=Inter:wght@500;600;700&display=block" rel="stylesheet" />
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
+<style>
+/* ===== Charte CléAvenir (relevée sur cleavenir.com le 16/12/2026) ===== */
+:root{
+  --navy:#0F1A3D; --ink:#0F172A; --gray:#64748B; --paper:#F8FAFC;
+  --indigo:#4F46E5; --violet:#7C3AED; --pink:#EC4899; --magenta:#E91E8C; --cyan:#00B4D8;
+  --mint:#1DD1A1; --green:#2ED573; --red:#FF4757;
+  --g-brand:linear-gradient(90deg,#4F46E5,#7C3AED,#EC4899);
+  --g-accent:linear-gradient(90deg,#E91E8C,#00B4D8);
+  --font-display:"Outfit",sans-serif; --font-body:"Inter",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font-display);color:var(--ink)}
+.layer{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.center{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.gb{background:var(--g-brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ga{background:var(--g-accent);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.word{display:inline-block;will-change:transform,filter,opacity}
+.small{font-family:var(--font-body);font-weight:700;font-size:64px;color:var(--gray);letter-spacing:-1px}
+.big{font-family:var(--font-display);font-weight:900;font-size:190px;letter-spacing:-6px;line-height:.95}
+.headline{position:absolute;left:0;width:1080px;text-align:center}
+
+/* fond pastel du hero (dérive permanente) */
+#bg{background:var(--paper)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px)}
+#b1{width:900px;height:900px;left:-300px;top:-200px;background:radial-gradient(circle,#EC489955 0%,#EC489900 70%)}
+#b2{width:1000px;height:1000px;left:420px;top:300px;background:radial-gradient(circle,#7C3AED40 0%,#7C3AED00 70%)}
+#b3{width:1000px;height:1000px;left:-200px;top:1100px;background:radial-gradient(circle,#00B4D845 0%,#00B4D800 70%)}
+#b4{width:700px;height:700px;left:600px;top:1300px;background:radial-gradient(circle,#4F46E535 0%,#4F46E500 70%)}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#grain{position:absolute;inset:-40px;opacity:.06;mix-blend-mode:multiply;pointer-events:none}
+
+/* S1 */
+#tree1{position:absolute;left:260px;top:420px;width:560px;height:560px;overflow:visible}
+.conf{position:absolute;border-radius:6px}
+
+/* morph : feuille -> disque -> téléphone */
+#stage3d{position:absolute;inset:0;perspective:2200px}
+#morph{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:44px;transform-style:preserve-3d;overflow:hidden;box-shadow:0 40px 90px -30px #4F46E580}
+#m-mint,#m-grad,#m-navy{position:absolute;inset:0}
+#m-mint{background:var(--mint)}
+#m-grad{background:linear-gradient(135deg,#4F46E5,#7C3AED 50%,#EC4899);opacity:0}
+#m-navy{background:#0F172A;opacity:0}
+#screen{position:absolute;left:18px;top:18px;right:18px;bottom:18px;border-radius:70px;background:#fff;overflow:hidden;opacity:0}
+
+/* téléphone UI */
+.notch{position:absolute;left:50%;top:18px;width:150px;height:38px;border-radius:20px;background:#0F172A;transform:translateX(-50%)}
+.ph-head{position:absolute;left:36px;right:36px;top:92px;display:flex;align-items:center;gap:14px;font-family:var(--font-display);font-weight:800;font-size:34px;color:var(--ink)}
+.ph-head svg{width:52px;height:52px}
+.ph-bar{position:absolute;left:36px;right:36px;top:172px;height:16px;border-radius:10px;background:#EEF0F6;overflow:hidden}
+#ph-fill{height:100%;width:8%;border-radius:10px;background:var(--g-brand)}
+.ph-step{position:absolute;left:36px;top:206px;font-family:var(--font-body);font-weight:700;font-size:24px;color:var(--magenta);letter-spacing:2px}
+.qcard{position:absolute;left:28px;right:28px;top:256px}
+.q{font-family:var(--font-display);font-weight:900;font-size:58px;letter-spacing:-1.5px;color:var(--ink);line-height:1;margin:0 8px 30px}
+.opt{position:relative;height:118px;border-radius:30px;background:#F5F6FB;border:3px solid #E7E9F3;margin-bottom:20px;display:flex;align-items:center;padding:0 30px;gap:22px;font-family:var(--font-body);font-weight:700;font-size:34px;color:#334155;overflow:hidden}
+.opt .dot{width:46px;height:46px;border-radius:14px;flex:none}
+.opt .sel{position:absolute;inset:-3px;border-radius:30px;background:var(--g-brand);opacity:0}
+.opt span{position:relative}
+.opt .chk{position:absolute;right:28px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:#fff;opacity:0;display:flex;align-items:center;justify-content:center}
+.ph-btn{position:absolute;left:36px;right:36px;bottom:44px;height:110px;border-radius:30px;background:var(--g-brand);color:#fff;font-family:var(--font-display);font-weight:800;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -12px #7C3AED90}
+#finger{position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffffffee 0%,#ffffffaa 45%,#ffffff00 70%);border:4px solid #ffffffcc;box-shadow:0 10px 30px #0F172A55;opacity:0}
+.tapring{position:absolute;width:110px;height:110px;border-radius:50%;border:6px solid #EC4899;opacity:0}
+
+/* S2 */
+.ring{position:absolute;left:540px;top:860px;width:640px;height:640px;border-radius:50%;border:6px solid #7C3AED;opacity:0}
+.spark{position:absolute;width:60px;height:60px}
+
+/* S4 navy */
+#s4bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1E1B4B 0%,#0F172A 60%,#0A1024 100%)}
+.tun{position:absolute;left:540px;top:960px;border-radius:50%;border:10px solid #EC4899}
+#sweep{position:absolute;left:540px;top:1000px;width:900px;height:900px;border-radius:50%;background:conic-gradient(from 0deg,#00B4D800 0deg,#00B4D800 280deg,#00B4D855 345deg,#00B4D8aa 360deg)}
+.radar{position:absolute;left:540px;top:1000px;border-radius:50%}
+.chip{position:absolute;left:0;top:0;padding:22px 36px;border-radius:999px;font-family:var(--font-display);font-weight:800;font-size:40px;color:#fff;white-space:nowrap;box-shadow:0 18px 40px -14px #000a}
+.bit{position:absolute;width:10px;height:10px;border-radius:50%;background:#00B4D8}
+
+/* S5 carrousel */
+.card{position:absolute;left:0;top:0;width:330px;height:430px;border-radius:40px;background:#fff;box-shadow:0 30px 60px -24px #4F46E566,0 0 0 2px #EEF0F6;padding:34px 30px}
+.card .ic{width:86px;height:86px;border-radius:26px;display:flex;align-items:center;justify-content:center}
+.card .ic svg{width:50px;height:50px}
+.card h4{font-family:var(--font-display);font-weight:900;font-size:46px;letter-spacing:-1px;margin:26px 0 18px;color:var(--ink);line-height:1}
+.card .tag{display:inline-block;font-family:var(--font-body);font-weight:700;font-size:22px;padding:8px 16px;border-radius:999px;background:#F3F1FF;color:#5B4BDB;margin:0 6px 10px 0}
+.card .rome{position:absolute;left:30px;bottom:28px;font-family:var(--font-body);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--magenta)}
+#floor{position:absolute;left:140px;top:1390px;width:800px;height:120px;border-radius:50%;background:radial-gradient(ellipse,#7C3AED55 0%,#7C3AED00 70%)}
+
+/* S6 outils */
+.tool{position:absolute;left:150px;width:780px;height:270px;border-radius:44px;padding:40px 44px;color:#fff;overflow:hidden;box-shadow:0 30px 70px -26px #0F172A88}
+.tool .ti{width:84px;height:84px;border-radius:24px;background:#ffffff33;display:flex;align-items:center;justify-content:center}
+.tool .ti svg{width:46px;height:46px}
+.tool h5{font-family:var(--font-display);font-weight:900;font-size:58px;letter-spacing:-1.5px;margin-top:22px;line-height:1}
+.tool p{font-family:var(--font-body);font-weight:600;font-size:30px;opacity:.9;margin-top:10px}
+.tool .deco{position:absolute;right:-40px;bottom:-60px;width:260px;height:260px;border-radius:50%;border:34px solid #ffffff22}
+.pill{position:absolute;left:0;top:0;padding:18px 30px;border-radius:999px;background:#fff;font-family:var(--font-body);font-weight:700;font-size:30px;color:var(--ink);box-shadow:0 16px 36px -14px #4F46E577;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.pill i{display:inline-block;width:18px;height:18px;border-radius:50%}
+
+/* S7 gratuit */
+#s7bg{position:absolute;inset:0;background:linear-gradient(140deg,#E91E8C 0%,#EC4899 30%,#9B6BC4 65%,#00B4D8 100%)}
+.bub{position:absolute;border-radius:50%;background:#ffffff30;border:3px solid #ffffff55}
+.glossring{position:absolute;border-radius:50%;border:4px solid #ffffff40}
+.white{color:#fff;-webkit-text-fill-color:#fff}
+
+/* S9 */
+#btn{position:absolute;left:540px;top:1110px;padding:0 64px;height:132px;border-radius:34px;background:var(--g-brand);display:flex;align-items:center;gap:22px;color:#fff;font-family:var(--font-display);font-weight:800;font-size:50px;white-space:nowrap;overflow:hidden;box-shadow:0 26px 60px -18px #7C3AEDaa}
+#shine{position:absolute;top:-20px;left:-200px;width:120px;height:180px;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);transform:skewX(-20deg)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="13.5" data-width="1080" data-height="1920">
+
+  <!-- ============ AUDIO ============ -->
+  <audio id="a-s1" class="clip" data-start="0.55" data-duration="0.5" data-track-index="21" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-w1" class="clip" data-start="1.72" data-duration="0.6" data-track-index="22" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-b1" class="clip" data-start="2.38" data-duration="0.6" data-track-index="23" data-volume="0.55" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-w2" class="clip" data-start="3.55" data-duration="0.6" data-track-index="24" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-c1" class="clip" data-start="4.42" data-duration="0.13" data-track-index="25" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-c2" class="clip" data-start="5.02" data-duration="0.13" data-track-index="26" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-w3" class="clip" data-start="5.32" data-duration="0.6" data-track-index="27" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-sc" class="clip" data-start="5.9" data-duration="0.94" data-track-index="28" data-volume="0.5" src="assets/sfx-scan.mp3"></audio>
+  <audio id="a-w4" class="clip" data-start="7.15" data-duration="0.55" data-track-index="29" data-volume="0.55" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-w5" class="clip" data-start="9.05" data-duration="0.6" data-track-index="30" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-b2" class="clip" data-start="10.2" data-duration="0.6" data-track-index="31" data-volume="0.4" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-w6" class="clip" data-start="10.9" data-duration="0.6" data-track-index="32" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-t1" class="clip" data-start="11.85" data-duration="0.6" data-track-index="33" data-volume="0.55" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a-w7" class="clip" data-start="13.15" data-duration="0.6" data-track-index="34" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+
+  <!-- ============ FOND PASTEL PERMANENT ============ -->
+  <div id="bg" class="clip layer" data-start="0" data-duration="13.5" data-track-index="0">
+    <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div><div id="b4" class="blob"></div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas arrière (sous le HTML) ============ -->
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="13.5" data-track-index="16" width="1080" height="1920"></canvas>
+
+  <!-- ============ S1 : accroche, l'arbre se dessine ============ -->
+  <div id="s1" class="clip layer" data-start="0" data-duration="2.12" data-track-index="1">
+    <div id="h1" class="headline" style="top:1150px">
+      <div class="word small" id="h1a" style="font-size:78px">Quel</div><br/>
+      <div class="word big ga" id="h1b">métier ?</div>
+    </div>
+  </div>
+
+  <!-- ============ S2 : Cléo ============ -->
+  <div id="s2" class="clip layer" data-start="2.05" data-duration="1.95" data-track-index="2">
+    <div class="ring" id="r1"></div><div class="ring" id="r2"></div><div class="ring" id="r3"></div>
+  </div>
+
+  <!-- ============ MORPH (feuille -> disque -> téléphone) ============ -->
+  <div id="stage3d" class="clip layer" data-start="1.7" data-duration="3.95" data-track-index="3" style="overflow:visible">
+    <div id="morph">
+      <div id="m-mint"></div><div id="m-grad"></div><div id="m-navy"></div>
+      <div id="screen">
+        <div class="notch"></div>
+        <div class="ph-head">
+          <svg viewBox="0 0 512 512" fill="none"><g stroke="#7C3AED" stroke-width="44" stroke-linecap="round"><path d="M256 430V180M256 330L150 240M256 280L380 200M256 230L200 130M256 180L350 100"/></g><circle cx="256" cy="430" r="48" fill="#FF4757"/><circle cx="150" cy="240" r="42" fill="#1DD1A1"/><circle cx="380" cy="200" r="42" fill="#1DD1A1"/><circle cx="200" cy="130" r="42" fill="#2ED573"/><circle cx="350" cy="100" r="42" fill="#2ED573"/></svg>
+          Test d'orientation
+        </div>
+        <div class="ph-bar"><div id="ph-fill"></div></div>
+        <div class="ph-step" id="ph-step">TES INTÉRÊTS</div>
+        <div class="qcard" id="q1">
+          <div class="q">Ce qui te plaît ?</div>
+          <div class="opt"><div class="dot" style="background:#FFE4F1"></div><span>Créer</span></div>
+          <div class="opt" id="o12"><div class="sel"></div><div class="dot" style="background:#E0F7FB"></div><span>Aider les autres</span><div class="chk"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" stroke="#7C3AED" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="opt"><div class="dot" style="background:#E8E6FF"></div><span>Construire</span></div>
+          <div class="opt"><div class="dot" style="background:#DFF8EE"></div><span>Analyser</span></div>
+        </div>
+        <div class="qcard" id="q2" style="opacity:0">
+          <div class="q">Tes valeurs ?</div>
+          <div class="opt"><div class="dot" style="background:#E8E6FF"></div><span>Liberté</span></div>
+          <div class="opt"><div class="dot" style="background:#FFE4F1"></div><span>Sécurité</span></div>
+          <div class="opt" id="o23"><div class="sel"></div><div class="dot" style="background:#DFF8EE"></div><span>Être utile</span><div class="chk"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" stroke="#7C3AED" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="opt"><div class="dot" style="background:#E0F7FB"></div><span>Esprit d'équipe</span></div>
+        </div>
+        <div class="ph-btn">Suivant →</div>
+        <div id="finger"></div><div class="tapring" id="tap1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cléo coucou + étincelles (au-dessus du disque) -->
+  <div id="s2b" class="clip layer" data-start="2.05" data-duration="1.95" data-track-index="4">
+    <img id="cleo1" src="assets/cleo-coucou.webp" class="abs" style="left:540px;top:1170px;width:560px;transform-origin:50% 100%" />
+    <svg class="spark" id="sp1" viewBox="0 0 24 24" style="left:180px;top:560px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#EC4899"/></svg>
+    <svg class="spark" id="sp2" viewBox="0 0 24 24" style="left:860px;top:640px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#00B4D8"/></svg>
+    <svg class="spark" id="sp3" viewBox="0 0 24 24" style="left:830px;top:1150px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#7C3AED"/></svg>
+    <svg class="spark" id="sp4" viewBox="0 0 24 24" style="left:150px;top:1080px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#1DD1A1"/></svg>
+    <div class="headline" style="top:1260px">
+      <div class="word small" id="h2a">Voici</div><br/>
+      <div class="word big gb" id="h2b" style="font-size:220px">Cléo</div>
+    </div>
+    <div class="headline" style="top:1530px"><div class="word" id="h2c" style="font-family:var(--font-body);font-weight:700;font-size:46px;color:#fff;background:var(--g-accent);padding:16px 34px;border-radius:999px;opacity:0">Ton coach IA · 24h/24</div></div>
+  </div>
+
+  <!-- S3 titre au-dessus du téléphone -->
+  <div id="s3t" class="clip layer" data-start="3.7" data-duration="1.95" data-track-index="5">
+    <div class="headline" style="top:150px">
+      <div class="word small" id="h3a">Le test</div><br/>
+      <div class="word big gb" id="h3b" style="font-size:170px">5 min</div>
+    </div>
+    <svg id="clock" class="abs" viewBox="0 0 100 100" style="left:820px;top:330px;width:140px;height:140px">
+      <circle cx="50" cy="50" r="42" fill="#fff" stroke="#EEF0F6" stroke-width="8"/>
+      <circle id="clockarc" cx="50" cy="50" r="42" fill="none" stroke="#EC4899" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+      <line id="clockhand" x1="50" y1="50" x2="50" y2="22" stroke="#0F172A" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ============ S4 : Cléo analyse (navy) ============ -->
+  <div id="s4" class="clip layer" data-start="5.45" data-duration="2.1" data-track-index="6">
+    <div id="s4bg"></div>
+    <div id="sweep"></div>
+    <img id="cleo2" src="assets/cleo-ordinateur.webp" class="abs" style="left:540px;top:1000px;width:600px" />
+    <div id="chips"></div>
+    <div class="headline" style="top:200px">
+      <div class="word small" id="h4a" style="color:#A5B4FC">Cléo</div><br/>
+      <div class="word big ga" id="h4b">analyse</div>
+    </div>
+  </div>
+
+  <!-- ============ S5 : carrousel de métiers ============ -->
+  <div id="s5" class="clip layer" data-start="7.35" data-duration="2.0" data-track-index="8">
+    <div class="headline" style="top:170px">
+      <div class="word small" id="h5a">Explore</div><br/>
+      <div class="word big gb" id="h5b">ta voie</div>
+    </div>
+    <div id="floor"></div>
+    <img id="cleo3" src="assets/cleo-presente.webp" class="abs" style="left:0;top:1330px;width:330px" />
+  </div>
+
+  <!-- ============ S6 : tout inclus ============ -->
+  <div id="s6" class="clip layer" data-start="9.25" data-duration="1.95" data-track-index="9">
+    <div class="headline" style="top:170px">
+      <div class="word small" id="h6a">Tout est</div><br/>
+      <div class="word big ga" id="h6b">inclus</div>
+    </div>
+    <div class="tool" id="tl1" style="top:560px;background:linear-gradient(135deg,#EC4899,#E91E8C)">
+      <div class="deco"></div>
+      <div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></div>
+      <h5>Métiers</h5><p>Salaires, débouchés, évolutions</p>
+    </div>
+    <div class="tool" id="tl2" style="top:860px;background:linear-gradient(135deg,#06B6D4,#0D9488)">
+      <div class="deco"></div>
+      <div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></div>
+      <h5>Formations</h5><p>Selon ton niveau et ta région</p>
+    </div>
+    <div class="tool" id="tl3" style="top:1160px;background:linear-gradient(135deg,#F472B6,#E91E8C)">
+      <div class="deco"></div>
+      <img src="assets/cleo-ordinateur.webp" style="position:absolute;right:10px;bottom:-30px;width:290px" />
+      <div class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <h5>Coach IA</h5><p>Cléo, dispo 24h/24</p>
+    </div>
+    <div class="pill" id="p1"><i style="background:#EC4899"></i>CV &amp; lettre</div>
+    <div class="pill" id="p2"><i style="background:#7C3AED"></i>Simulateur d'entretien</div>
+    <div class="pill" id="p3"><i style="background:#00B4D8"></i>Offres d'emploi</div>
+    <div class="pill" id="p4"><i style="background:#1DD1A1"></i>Plan d'action</div>
+  </div>
+
+  <!-- ============ S7 : 100 % gratuit ============ -->
+  <!-- passage vers le final Axya : la nuit apparaît sous le panneau qui se replie -->
+  <div id="night" class="clip layer" data-start="12.9" data-duration="0.6" data-track-index="13" style="background:radial-gradient(120% 80% at 50% 0%,#0c1150 0%,#060a2a 55%,#050822 100%)">
+    <div style="position:absolute;width:900px;height:900px;left:-320px;top:-160px;border-radius:50%;filter:blur(80px);background:radial-gradient(circle,#3b5bfd55 0%,#3b5bfd00 70%)"></div>
+    <div style="position:absolute;width:1000px;height:1000px;left:420px;top:380px;border-radius:50%;filter:blur(80px);background:radial-gradient(circle,#a45bff40 0%,#a45bff00 70%)"></div>
+  </div>
+  <div id="s7" class="clip layer" data-start="10.85" data-duration="2.65" data-track-index="10">
+    <div id="s7bg"></div>
+    <div class="glossring" id="g1" style="left:-260px;top:-200px;width:900px;height:900px"></div>
+    <div class="glossring" id="g2" style="left:520px;top:1150px;width:900px;height:900px"></div>
+    <div id="bubs"></div>
+    <div class="headline" style="top:520px">
+      <div class="word big white" id="h7n" style="font-size:300px;letter-spacing:-10px">0 %</div><br/>
+      <div class="word big white" id="h7a" style="font-size:170px">gratuit</div>
+    </div>
+    <div class="headline" style="top:600px">
+      <div class="word big white" id="h7s" style="font-size:170px;opacity:0">Sans</div><br/>
+      <div class="word big white" id="h7x" style="font-size:150px;opacity:0;position:absolute;left:0;width:1080px">abonnement</div>
+      <div class="word big white" id="h7y" style="font-size:150px;opacity:0;position:absolute;left:0;width:1080px">carte bancaire</div>
+    </div>
+    <img id="cleo4" src="assets/cleo-celebre.webp" class="abs" style="left:560px;top:1120px;width:440px" />
+  </div>
+
+  <!-- ============ 3D three.js : canevas avant (rubans et anneaux qui passent devant) ============ -->
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="13.5" data-track-index="17" width="1080" height="1920"></canvas>
+
+  <!-- flash blanc (ruptures nettes) + grain -->
+  <div id="fx" class="clip layer" data-start="0" data-duration="13.5" data-track-index="15" style="pointer-events:none">
+    <div id="flash"></div>
+    <svg id="grain" width="1160" height="2000"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+// PRNG déterministe (même rendu à chaque image)
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = rng(20261216);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const PAL = ["#EC4899","#7C3AED","#4F46E5","#00B4D8","#1DD1A1","#2ED573","#FF4757","#E91E8C"];
+const tl = gsap.timeline({ paused: true });
+gsap.set("#morph",{x:540,y:960,opacity:0});
+gsap.set(["#morph",".ring","#sweep","#btn","#cleo2"],{xPercent:-50,yPercent:-50});
+gsap.set("#cleo4",{y:900});
+gsap.set(["#cleo1","#cleo5"],{xPercent:-50,yPercent:-100,transformOrigin:"50% 100%"});
+
+/* ---------- fond : dérive permanente + grain qui vibre ---------- */
+tl.to("#b1",{x:260,y:220,scale:1.15,duration:17,ease:"sine.inOut"},0);
+tl.to("#b2",{x:-300,y:160,scale:.9,duration:17,ease:"sine.inOut"},0);
+tl.to("#b3",{x:240,y:-260,duration:17,ease:"sine.inOut"},0);
+tl.to("#b4",{x:-280,y:-200,scale:1.2,duration:17,ease:"sine.inOut"},0);
+tl.to("#grain",{x:-40,y:-40,duration:17,ease:"steps(204)"},0);
+
+/* ---------- S1 : l'arbre CléAvenir se dessine (0 - 2,1 s) ---------- */
+// texte mot par mot
+tl.fromTo("#h1a",{y:60,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.4,ease:"power3.out"},0.3);
+tl.fromTo("#h1b",{scale:1.8,opacity:0,filter:"blur(24px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.42,ease:"back.out(2)"},0.55);
+tl.to("#h1",{scale:1.06,duration:1.1,ease:"sine.inOut"},0.9);
+tl.to(["#h1a","#h1b"],{y:-220,opacity:0,filter:"blur(20px)",duration:.3,ease:"power3.in",stagger:.04},1.72);
+
+/* ---------- MORPH : la feuille devient le disque de Cléo (1,72 - 2,55 s) ---------- */
+tl.set("#morph",{opacity:1},2.05);
+tl.fromTo("#morph",{width:2600,height:2600,borderRadius:1300,x:540,y:960},{width:2600,height:2600,borderRadius:1300,x:540,y:960,duration:.04,ease:"none"},2.04);
+tl.to("#morph",{width:640,height:640,borderRadius:320,x:540,y:860,duration:.48,ease:"power3.out"},2.1);
+tl.to("#m-grad",{opacity:1,duration:.42,ease:"none"},2.1);
+tl.to("#morph",{rotation:8,duration:.48,ease:"sine.inOut",yoyo:true,repeat:1},2.56);
+
+/* ---------- S2 : Cléo fait coucou (2,1 - 3,8 s) ---------- */
+tl.fromTo("#cleo1",{y:380,scale:.3,opacity:0},{y:0,scale:1,opacity:1,duration:.55,ease:"back.out(2.2)"},2.3);
+tl.to("#cleo1",{rotation:-4,duration:.25,yoyo:true,repeat:3,ease:"sine.inOut"},2.85);
+["#r1","#r2","#r3"].forEach((r,i)=>tl.fromTo(r,{scale:1,opacity:.9},{scale:1.9,opacity:0,duration:.9,ease:"power2.out"},2.45+i*.28));
+["#sp1","#sp2","#sp3","#sp4"].forEach((s,i)=>{tl.fromTo(s,{scale:0,rotation:-90},{scale:1.2,rotation:0,duration:.35,ease:"back.out(3)"},2.55+i*.1);
+  tl.to(s,{scale:.7,rotation:45,y:-30,duration:.2,yoyo:true,repeat:1,ease:"sine.inOut"},2.92+i*.1);});
+tl.fromTo("#h2a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},2.55);
+tl.fromTo("#h2b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},2.72);
+// mot qui change : « Voici » -> pastille coach IA
+tl.to("#h2a",{y:-40,opacity:0,filter:"blur(10px)",duration:.22},3.12);
+tl.to("#h2b",{y:-80,duration:.3,ease:"power2.out"},3.12);
+tl.fromTo("#h2c",{y:60,opacity:0,scale:.6},{y:0,opacity:1,scale:1,duration:.35,ease:"back.out(2.5)"},3.18);
+// sortie : Cléo plonge dans le téléphone
+tl.to("#cleo1",{scale:.25,y:-260,opacity:0,filter:"blur(8px)",duration:.35,ease:"power3.in"},3.5);
+tl.to("#h2b",{y:120,opacity:0,filter:"blur(14px)",duration:.3,ease:"power3.in"},3.5);
+tl.to("#h2c",{y:200,opacity:0,filter:"blur(14px)",duration:.3,ease:"power3.in"},3.53);
+tl.to(["#sp1","#sp2","#sp3","#sp4"],{y:200,opacity:0,filter:"blur(14px)",duration:.25,ease:"power3.in",stagger:.03},3.65);
+
+/* ---------- S3 : le disque devient le téléphone, le test (3,55 - 5,6 s) ---------- */
+tl.to("#morph",{width:540,height:1090,x:540,y:1075,borderRadius:86,rotation:0,duration:.45,ease:"power3.inOut"},3.55);
+tl.to("#m-navy",{opacity:1,duration:.3},3.6);
+tl.fromTo("#screen",{opacity:0,scale:.92},{opacity:1,scale:1,duration:.3,ease:"power2.out"},3.85);
+tl.fromTo("#morph",{rotationY:-24,rotationX:8},{rotationY:14,rotationX:-4,duration:1.45,ease:"sine.inOut"},3.85);
+tl.fromTo("#ph-fill",{width:"8%"},{width:"46%",duration:.5,ease:"power2.out"},3.95);
+// doigt : choix 1
+tl.fromTo("#finger",{x:420,y:900,opacity:0},{x:300,y:450,opacity:1,duration:.4,ease:"power2.out"},3.95);
+tl.to("#finger",{scale:.8,duration:.08,yoyo:true,repeat:1},4.4);
+tl.fromTo("#tap1",{x:300,y:450,scale:.6,opacity:1},{scale:2.4,opacity:0,duration:.45,ease:"power2.out"},4.42);
+tl.to("#o12 .sel",{opacity:1,duration:.15},4.43);
+tl.to("#o12 span",{color:"#fff",duration:.15},4.43);
+tl.fromTo("#o12 .chk",{scale:0,opacity:0},{scale:1,opacity:1,duration:.3,ease:"back.out(3)"},4.45);
+tl.fromTo("#o12",{scale:1},{scale:1.04,duration:.12,yoyo:true,repeat:1},4.43);
+// question suivante
+tl.to("#q1",{x:-520,opacity:0,filter:"blur(6px)",duration:.3,ease:"power3.in"},4.62);
+tl.set("#ph-step",{textContent:"TES VALEURS"},4.72);
+tl.fromTo("#q2",{x:520,opacity:0},{x:0,opacity:1,duration:.32,ease:"power3.out"},4.7);
+tl.to("#ph-fill",{width:"88%",duration:.5,ease:"power2.out"},4.75);
+tl.to("#finger",{x:260,y:590,duration:.3,ease:"power2.inOut"},4.7);
+tl.to("#finger",{scale:.8,duration:.08,yoyo:true,repeat:1},5.0);
+tl.fromTo("#tap1",{x:260,y:590,scale:.6,opacity:1},{scale:2.4,opacity:0,duration:.45,ease:"power2.out",immediateRender:false},5.02);
+tl.to("#o23 .sel",{opacity:1,duration:.15},5.03);
+tl.to("#o23 span",{color:"#fff",duration:.15},5.03);
+tl.fromTo("#o23 .chk",{scale:0,opacity:0},{scale:1,opacity:1,duration:.3,ease:"back.out(3)"},5.05);
+tl.to("#finger",{opacity:0,duration:.2},5.2);
+// titre « Le test 5 min » + horloge
+tl.fromTo("#h3a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},3.75);
+tl.fromTo("#h3b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},3.92);
+tl.fromTo("#clock",{scale:0,rotation:-120},{scale:1,rotation:0,duration:.45,ease:"back.out(2.5)"},4.05);
+tl.to("#clockarc",{strokeDashoffset:0,duration:1.2,ease:"none"},4.2);
+tl.to("#clockhand",{rotation:360,svgOrigin:"50 50",duration:1.2,ease:"none"},4.2);
+tl.to(["#h3a","#h3b","#clock"],{y:-200,opacity:0,filter:"blur(16px)",duration:.28,ease:"power3.in",stagger:.03},5.3);
+// sortie : le téléphone pivote sur la tranche
+tl.to("#morph",{rotationY:90,scale:1.15,filter:"blur(6px)",duration:.3,ease:"power3.in"},5.32);
+
+tl.fromTo("#s4bg",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:.4,ease:"power3.in"},5.45);
+
+/* ---------- S4 : Cléo analyse ton profil (5,6 - 7,4 s) ---------- */
+tl.fromTo("#cleo2",{scale:.2,opacity:0,rotation:-15},{scale:1,opacity:1,rotation:0,duration:.5,ease:"back.out(2)"},5.7);
+tl.to("#cleo2",{y:-18,duration:.45,yoyo:true,repeat:2,ease:"sine.inOut"},6.2);
+tl.fromTo("#sweep",{rotation:0,opacity:0},{rotation:540,opacity:1,duration:1.6,ease:"none"},5.75);
+tl.fromTo("#h4a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},5.85);
+tl.fromTo("#h4b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},6.02);
+// pastilles qui orbitent (orbite 3D calculée -> rendu déterministe)
+(function(){const labels=[["Intérêts","#EC4899"],["Valeurs","#7C3AED"],["Compétences","#00B4D8"],["Affinités","#4F46E5"]];
+  const box=$("#chips");const els=labels.map(([t,c])=>{const d=document.createElement("div");d.className="chip";d.textContent=t;d.style.background=c;box.appendChild(d);return d;});
+  const st={a:0,r:0,o:0};
+  const place=()=>els.forEach((el,i)=>{const th=st.a+i*Math.PI/2;const x=540+Math.cos(th)*390*st.r;const z=Math.sin(th);const y=1000+z*150*st.r-40;
+    const s=.75+.35*(z+1)/2;el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;el.style.zIndex=z>0?5:1;el.style.opacity=st.o*(z>0?1:.55);el.style.filter=`blur(${z>0?0:2}px)`;});
+  // l'image de Cléo est entre les pastilles de derrière et de devant
+  $("#cleo2").style.zIndex=3;
+  tl.to(st,{a:Math.PI*2.2,duration:1.75,ease:"none",onUpdate:place},5.65);
+  tl.to(st,{r:1,o:1,duration:.5,ease:"back.out(1.6)",onUpdate:place},5.95);
+  tl.to(st,{r:3.2,o:0,duration:.3,ease:"power3.in",onUpdate:place},7.1);
+  tl.call(place,null,5.45);
+})();
+tl.to("#cleo2",{scale:2.6,opacity:0,filter:"blur(14px)",duration:.3,ease:"power3.in"},7.1);
+tl.to(["#h4a","#h4b"],{y:-200,opacity:0,filter:"blur(16px)",duration:.25,ease:"power3.in"},7.1);
+tl.to("#flash",{opacity:1,duration:.08},7.3);
+tl.to("#flash",{opacity:0,duration:.3,ease:"power2.out"},7.4);
+
+/* ---------- S5 : carrousel de fiches métiers (7,4 - 9,3 s) : en 3D dans assets/scene3d.js ---------- */
+tl.fromTo("#h5a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},7.45);
+tl.fromTo("#h5b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},7.6);
+tl.fromTo("#floor",{scaleX:.3,opacity:0},{scaleX:1,opacity:1,duration:.6},7.4);
+tl.fromTo("#cleo3",{x:-360,rotation:-12},{x:10,rotation:0,duration:.5,ease:"back.out(1.8)"},7.8);
+tl.to("#cleo3",{y:-14,rotation:2,duration:.35,yoyo:true,repeat:2,ease:"sine.inOut"},8.3);
+tl.to("#cleo3",{x:-400,duration:.25,ease:"power3.in"},9.05);
+tl.to(["#h5a","#h5b"],{y:-200,opacity:0,filter:"blur(16px)",duration:.25,ease:"power3.in"},9.05);
+
+/* ---------- S6 : tout est inclus (9,3 - 11,1 s) ---------- */
+[["#tl1",9.3,-7],["#tl2",9.45,5],["#tl3",9.6,-4]].forEach(([id,t,r])=>{
+  tl.fromTo(id,{x:1100,rotation:r*3,filter:"blur(18px)"},{x:0,rotation:r*.4,filter:"blur(0px)",duration:.45,ease:"back.out(1.5)"},t);
+  tl.to(id,{y:-12,rotation:r*.1,duration:.35,yoyo:true,repeat:1,ease:"sine.inOut"},t+.48);});
+tl.fromTo("#h6a",{y:50,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},9.35);
+tl.fromTo("#h6b",{scale:1.7,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},9.5);
+[["#p1",90,480],["#p2",430,1445],["#p3",640,505],["#p4",120,1460]].forEach(([id,x,y],i)=>{
+  tl.fromTo(id,{x:x,y:y+60,scale:0,opacity:0},{y:y,scale:1,opacity:1,duration:.35,ease:"back.out(2.5)"},10.1+i*.09);
+  tl.to(id,{y:y-10,duration:.15,yoyo:true,repeat:1,ease:"sine.inOut"},10.48+i*.03);});
+// sortie : tout est aspiré au centre
+[["#tl1",0,205],["#tl2",0,-95],["#tl3",0,-395],["#p1",400,900],["#p2",400,900],["#p3",400,900],["#p4",400,900]].forEach(([id,x,y],i)=>tl.to(id,{x:x,y:y,scale:.1,opacity:0,filter:"blur(12px)",duration:.3,ease:"power3.in"},10.85+i*.02));
+tl.to(["#h6a","#h6b"],{y:-200,opacity:0,filter:"blur(16px)",duration:.25,ease:"power3.in"},10.85);
+
+/* ---------- S7 : 100 % gratuit (11,1 - 13,4 s) ---------- */
+tl.fromTo("#s7bg",{clipPath:"circle(0% at 50% 47%)"},{clipPath:"circle(120% at 50% 47%)",duration:.45,ease:"power3.in"},10.95);
+tl.fromTo("#g1",{rotation:0,scale:.8},{rotation:120,scale:1.1,duration:2.5,ease:"none"},10.9);
+tl.fromTo("#g2",{rotation:0,scale:1.1},{rotation:-120,scale:.85,duration:2.5,ease:"none"},10.9);
+(function(){const box=$("#bubs");for(let i=0;i<16;i++){const d=document.createElement("div");d.className="bub";const s=30+R()*110;
+  Object.assign(d.style,{width:s+"px",height:s+"px",left:(R()*1000)+"px",top:(1300+R()*600)+"px"});box.appendChild(d);
+  tl.fromTo(d,{y:0,opacity:0},{y:-900-R()*600,opacity:1,duration:2.4,ease:"none"},11.0+R()*.4);}})();
+const cnt={v:0};
+tl.fromTo("#h7n",{scale:.4,opacity:0,filter:"blur(20px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},11.2);
+tl.to(cnt,{v:100,duration:.65,ease:"power2.out",onUpdate:()=>{$("#h7n").textContent=Math.round(cnt.v)+" %"}},11.2);
+tl.call(()=>{$("#h7n").textContent=Math.round(cnt.v)+" %"},null,11.19);
+tl.to("#h7n",{scale:1.08,duration:.12,yoyo:true,repeat:1},11.85);
+tl.fromTo("#h7a",{y:120,opacity:0,filter:"blur(20px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"back.out(2.2)"},11.88);
+tl.fromTo("#cleo4",{y:900,rotation:15},{y:0,rotation:0,duration:.45,ease:"back.out(1.8)"},11.95);
+tl.to("#cleo4",{y:-50,duration:.22,yoyo:true,repeat:3,ease:"power1.out"},12.45);
+// le mot change : sans abonnement -> sans carte bancaire
+tl.to(["#h7n","#h7a"],{y:-160,opacity:0,filter:"blur(16px)",duration:.25,ease:"power3.in",stagger:.04},12.35);
+tl.fromTo("#h7s",{y:80,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.3,ease:"power3.out"},12.48);
+tl.fromTo("#h7x",{y:90,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.25,ease:"power3.out"},12.55);
+tl.to("#h7x",{y:-70,opacity:0,filter:"blur(14px)",duration:.2,ease:"power3.in"},12.9);
+tl.fromTo("#h7y",{y:90,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.25,ease:"power3.out"},12.98);
+// sortie : le panneau dégradé remonte
+tl.fromTo("#s7",{clipPath:"inset(0% 0% 0% 0%)"},{clipPath:"inset(0% 0% 100% 0%)",duration:.35,ease:"power3.in"},13.15);
+tl.to(["#h7s","#h7y","#cleo4"],{filter:"blur(12px)",duration:.3},13.15);
+
+// flash blanc du début (accroche énergique)
+tl.fromTo("#flash",{opacity:.9},{opacity:0,duration:.25,ease:"power2.out"},0);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+<script src="assets/scene3d.js"></script>
+</body>
+</html>

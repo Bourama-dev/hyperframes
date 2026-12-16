@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Lexend:wght@600;700&display=block" rel="stylesheet" />
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
+<style>
+/* ===== Final : charte Axya Group (maison mère) + rappels des chartes Hakily et CléAvenir ===== */
+:root{
+  --bg:#060a2a; --blue:#3b5bfd; --blue-2:#5b7bff; --cyan:#22d9c6; --purple:#a45bff; --violet:#7b3ff2;
+  --text:#f3f5ff; --muted:#aeb4dc;
+  --card:rgba(24,30,92,.42); --stroke-2:rgba(140,160,255,.34);
+  --grad-hl:linear-gradient(95deg,#2fe0e6 0%,#5b8bff 45%,#a45bff 100%);
+  --grad-x:linear-gradient(120deg,#3b5bfd 0%,#9fb2ff 48%,#22d9c6 100%);
+  --hk:linear-gradient(95deg,#3366ff 0%,#1597f0 60%,#14c8e6 100%);
+  --cv:linear-gradient(95deg,#4F46E5 0%,#7C3AED 50%,#EC4899 100%);
+  --font:"Outfit",system-ui,sans-serif; --font-tech:"Space Grotesk",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font);color:var(--text)}
+.layer{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.hl{background:var(--grad-hl);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .06em}
+.word{display:inline-block;will-change:transform,filter,opacity}
+.small{font-family:var(--font);font-weight:500;font-size:84px;color:#fff;letter-spacing:-1px}
+.big{font-family:var(--font);font-weight:800;font-size:170px;letter-spacing:-.035em;line-height:1}
+.headline{position:absolute;left:0;width:1080px;text-align:center}
+#bg{background:radial-gradient(120% 80% at 50% 0%,#0c1150 0%,#060a2a 55%,#050822 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px)}
+#b1{width:900px;height:900px;left:-320px;top:-160px;background:radial-gradient(circle,#3b5bfd55 0%,#3b5bfd00 70%)}
+#b2{width:1000px;height:1000px;left:420px;top:380px;background:radial-gradient(circle,#a45bff40 0%,#a45bff00 70%)}
+#b3{width:1000px;height:1000px;left:-240px;top:1120px;background:radial-gradient(circle,#22d9c63a 0%,#22d9c600 70%)}
+#gridf{position:absolute;left:-540px;top:1150px;width:2160px;height:1400px;transform:perspective(900px) rotateX(70deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(140,160,255,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(140,160,255,.16) 2px,transparent 2px);background-size:120px 120px;
+  -webkit-mask-image:linear-gradient(#000 0%,#0000 75%);mask-image:linear-gradient(#000 0%,#0000 75%)}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#grain{position:absolute;inset:-40px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+
+/* cartes des 3 sites */
+.scard{position:absolute;left:90px;width:900px;height:290px;border-radius:44px;display:flex;align-items:center;gap:40px;padding:0 50px;box-shadow:0 40px 90px -30px #000c}
+.scard .lg{width:170px;height:170px;border-radius:40px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.scard h4{font-weight:800;font-size:76px;letter-spacing:-2px;line-height:1}
+.scard p{font:600 42px/1 var(--font-tech);margin-top:16px;letter-spacing:.01em}
+#sc1{background:var(--card);border:2px solid var(--stroke-2);backdrop-filter:blur(14px)}
+#sc1 .lg{background:#05060c}
+#sc2{background:#f6f9ff;color:#0a1430}
+#sc2 h4{font-family:"Lexend",sans-serif;font-weight:700;letter-spacing:-1px}
+#sc2 .lg{background:#fff;box-shadow:0 0 0 2px #0a143012}
+#sc3{background:#F8FAFC;color:#0F172A}
+#sc3 h4{font-weight:900}
+#sc3 .lg{background:#fff;box-shadow:0 0 0 2px #0f172a12}
+
+/* plan de fin */
+#wm{font:700 190px/1 var(--font-tech);letter-spacing:.04em;color:#fff}
+#wm b{background:var(--grad-x);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+#wg{display:flex;align-items:center;justify-content:center;gap:26px;font:500 44px/1 var(--font-tech);letter-spacing:.62em;padding-left:.62em;color:#dfe4ff}
+#wg i{width:70px;height:6px;border-radius:4px}
+.site{position:absolute;left:540px;height:104px;padding:0 44px 0 16px;border-radius:999px;display:flex;align-items:center;gap:24px;font:700 52px/1 var(--font-tech);color:#fff;white-space:nowrap;background:rgba(30,38,110,.55);border:2px solid var(--stroke-2);overflow:hidden}
+.site .lg{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.site .sh{position:absolute;top:-20px;left:-160px;width:90px;height:150px;background:linear-gradient(90deg,#fff0,#ffffff66,#fff0);transform:skewX(-20deg)}
+#handle{position:absolute;left:540px;top:1200px;height:120px;padding:0 54px;border-radius:999px;background:var(--grad-hl);display:flex;align-items:center;gap:22px;font:700 60px/1 var(--font);color:#fff;white-space:nowrap;box-shadow:0 26px 70px -18px #5b7bffcc}
+#handle svg{width:60px;height:60px}
+#trio{position:absolute;left:540px;top:1920px;width:900px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-width="1080" data-height="1920">
+
+  <!-- ============ BRUITAGES (musique mixée à l'assemblage) ============ -->
+  <audio id="a1" class="clip" data-start="1.9" data-duration="0.6" data-track-index="21" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a2" class="clip" data-start="2.25" data-duration="0.5" data-track-index="22" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a3" class="clip" data-start="2.75" data-duration="0.5" data-track-index="23" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a4" class="clip" data-start="3.25" data-duration="0.5" data-track-index="24" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a5" class="clip" data-start="4.95" data-duration="0.6" data-track-index="25" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a6" class="clip" data-start="5.55" data-duration="0.5" data-track-index="26" data-volume="0.55" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a7" class="clip" data-start="7.0" data-duration="0.13" data-track-index="27" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a8" class="clip" data-start="7.5" data-duration="0.13" data-track-index="28" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a9" class="clip" data-start="8.0" data-duration="0.13" data-track-index="29" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a10" class="clip" data-start="8.5" data-duration="1.7" data-track-index="30" data-volume="0.55" src="assets/sfx-success.mp3"></audio>
+
+  <!-- ============ FOND NUIT ============ -->
+  <div id="bg" class="clip layer" data-start="0" data-duration="12.5" data-track-index="0">
+    <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div>
+    <div id="gridf"></div>
+  </div>
+
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="12.5" data-track-index="16" width="1080" height="1920"></canvas>
+
+  <!-- ============ F1 : moment calme (0 - 2 s) ============ -->
+  <div id="f1" class="clip layer" data-start="0" data-duration="2.1" data-track-index="1">
+    <div class="headline" style="top:780px"><div class="word small" id="h1a" style="font-size:92px">Une idée,</div></div>
+    <div class="headline" style="top:900px"><div class="word big hl" id="h1b" style="font-size:170px">un projet ?</div></div>
+    <svg class="abs" style="left:150px;top:1090px;width:780px;height:90px" viewBox="0 0 780 90"><path id="uline" d="M20 60 C 190 20, 390 80, 560 40 S 740 30, 760 50" stroke="url(#ul)" stroke-width="12" fill="none" stroke-linecap="round"/><defs><linearGradient id="ul" x1="0" x2="1"><stop stop-color="#22d9c6"/><stop offset=".5" stop-color="#3b5bfd"/><stop offset="1" stop-color="#a45bff"/></linearGradient></defs></svg>
+  </div>
+
+  <!-- ============ F2 : les 3 sites (2 - 5,5 s) ============ -->
+  <div id="f2" class="clip layer" data-start="1.95" data-duration="3.6" data-track-index="2" style="perspective:1800px">
+    <div class="headline" style="top:170px">
+      <div class="word small" id="h2a" style="color:var(--muted)">3 sites,</div><br/>
+      <div class="word big hl" id="h2b" style="font-size:180px">1 groupe</div>
+    </div>
+    <div class="scard" id="sc1" style="top:560px"><div class="lg"><img src="assets/icon-512.png" style="width:170px" /></div><div><h4>Axya Group</h4><p style="color:#7fe9ff">axyagroup.fr</p></div></div>
+    <div class="scard" id="sc2" style="top:900px"><div class="lg"><img src="assets/hakily-mark.png" style="height:120px" /></div><div><h4>Hakily</h4><p style="background:var(--hk);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">hakily.fr</p></div></div>
+    <div class="scard" id="sc3" style="top:1240px"><div class="lg"><img src="assets/logo-cleavenir.svg" style="width:140px" /></div><div><h4>CléAvenir</h4><p style="background:var(--cv);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">cleavenir.com</p></div></div>
+  </div>
+
+  <!-- ============ F3 : plan de fin (5 - 12,5 s) ============ -->
+  <div id="f3" class="clip layer" data-start="4.95" data-duration="7.55" data-track-index="3">
+    <div class="headline" style="top:420px;overflow:hidden;height:200px"><div id="wm">A<b>X</b>YA</div></div>
+    <div class="headline" style="top:630px"><div id="wg"><i style="background:#22d9c6"></i>GROUP<i style="background:#a45bff"></i></div></div>
+    <div class="headline" style="top:712px">
+      <div class="word" id="tag" style="font-weight:500;font-size:44px;color:var(--muted)">Innover aujourd'hui, construire <span class="hl" style="font-weight:700">demain.</span></div>
+    </div>
+    <div class="site" id="st1" style="top:810px"><div class="sh"></div><div class="lg" style="background:#05060c"><img src="assets/icon-512.png" style="width:74px" /></div>axyagroup.fr</div>
+    <div class="site" id="st2" style="top:932px"><div class="sh"></div><div class="lg"><img src="assets/hakily-mark.png" style="height:52px" /></div>hakily.fr</div>
+    <div class="site" id="st3" style="top:1054px"><div class="sh"></div><div class="lg"><img src="assets/logo-cleavenir.svg" style="width:62px" /></div>cleavenir.com</div>
+    <div id="handle"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="#fff"/></svg>@bourama.axyagroup</div>
+    <img id="trio" src="assets/mascots-trio.webp" />
+  </div>
+
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="12.5" data-track-index="17" width="1080" height="1920"></canvas>
+
+  <div id="fx" class="clip layer" data-start="0" data-duration="12.5" data-track-index="15" style="pointer-events:none">
+    <div id="flash"></div>
+    <svg id="grain" width="1160" height="2000"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const IN = (id,t,o={}) => tl.fromTo(id,{y:60,opacity:0,filter:"blur(14px)"},Object.assign({y:0,opacity:1,filter:"blur(0px)",duration:.38,ease:"power3.out"},o),t);
+const POP = (id,t,o={}) => tl.fromTo(id,{scale:1.8,opacity:0,filter:"blur(24px)"},Object.assign({scale:1,opacity:1,filter:"blur(0px)",duration:.42,ease:"back.out(2)"},o),t);
+const OUT = (ids,t,o={}) => tl.to(ids,Object.assign({y:-220,opacity:0,filter:"blur(18px)",duration:.28,ease:"power3.in",stagger:.03},o),t);
+gsap.set([".site","#handle"],{xPercent:-50});
+gsap.set("#trio",{xPercent:-50,yPercent:-100,transformOrigin:"50% 100%"});
+
+/* fond vivant */
+tl.to("#b1",{x:280,y:240,scale:1.15,duration:12.5,ease:"sine.inOut"},0);
+tl.to("#b2",{x:-320,y:180,scale:.9,duration:12.5,ease:"sine.inOut"},0);
+tl.to("#b3",{x:260,y:-280,duration:12.5,ease:"sine.inOut"},0);
+tl.fromTo("#gridf",{backgroundPosition:"0px 0px"},{backgroundPosition:"0px 1500px",duration:12.5,ease:"none"},0);
+tl.fromTo("#gridf",{opacity:0},{opacity:.8,duration:1},0);
+tl.to("#grain",{x:-40,y:-40,duration:12.5,ease:"steps(150)"},0);
+
+/* F1 : « Une idée, un projet ? » */
+tl.fromTo("#h1a",{y:40,opacity:0,filter:"blur(10px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.45,ease:"power3.out"},.1);
+tl.fromTo("#h1b",{scale:1.4,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.5,ease:"power3.out"},.45);
+tl.to("#h1a",{y:-24,duration:1.5,ease:"sine.out"},.3);
+tl.to("#h1b",{scale:1.06,duration:1.0,ease:"sine.inOut"},.9);
+(function(){const p=document.getElementById("uline");const L=p.getTotalLength();gsap.set(p,{strokeDasharray:L,strokeDashoffset:L});tl.to(p,{strokeDashoffset:0,duration:.5,ease:"power2.inOut"},.9);})();
+OUT(["#h1a","#h1b","#uline"],1.75,{y:-160});
+
+/* F2 : les 3 sites arrivent sur les temps, le ruban 3D les enlace */
+IN("#h2a",2.0);
+POP("#h2b",2.15);
+[["#sc1",2.25,-1],["#sc2",2.75,1],["#sc3",3.25,-1]].forEach(([id,t,s])=>{
+  tl.fromTo(id,{x:1150*s,rotationY:-50*s,scale:.8,filter:"blur(16px)"},{x:0,rotationY:4*s,scale:1,filter:"blur(0px)",duration:.45,ease:"back.out(1.5)"},t);
+  tl.to(id,{rotationY:-4*s,y:-12,duration:1.2,ease:"sine.inOut"},t+.45);
+});
+tl.to("#sc1",{scale:1.05,duration:.2,yoyo:true,repeat:1},3.9);
+tl.to("#sc2",{scale:1.05,duration:.2,yoyo:true,repeat:1},4.15);
+tl.to("#sc3",{scale:1.05,duration:.2,yoyo:true,repeat:1},4.4);
+OUT(["#h2a","#h2b"],4.9);
+// les cartes se réduisent et deviennent les pastilles du plan de fin
+[["#sc1",810],["#sc2",932],["#sc3",1054]].forEach(([id,y],i)=>{
+  tl.to(id,{y:y-[560,900,1240][i]-93,scaleX:.6,scaleY:.36,rotationY:0,opacity:0,filter:"blur(8px)",duration:.42,ease:"power3.inOut"},4.95+i*.05);
+});
+
+/* F3 : plan de fin vivant */
+tl.fromTo("#wm",{yPercent:110},{yPercent:0,duration:.45,ease:"power3.out"},5.6);
+tl.fromTo("#wg",{opacity:0,scaleX:1.5,filter:"blur(10px)"},{opacity:1,scaleX:1,filter:"blur(0px)",duration:.5,ease:"power3.out"},5.9);
+tl.fromTo("#wg i",{scaleX:0},{scaleX:1,duration:.4,ease:"power2.out"},6.05);
+tl.fromTo("#tag",{y:30,opacity:0},{y:0,opacity:1,duration:.35,ease:"power2.out"},6.15);
+["#st1","#st2","#st3"].forEach((id,i)=>{
+  tl.fromTo(id,{scaleX:.6,scaleY:.5,opacity:0,filter:"blur(8px)"},{scaleX:1,scaleY:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},5.3+i*.06);
+  // les sites s'allument chacun sur un temps
+  tl.to(id,{scale:1.07,borderColor:"rgba(160,180,255,.9)",duration:.2,yoyo:true,repeat:1,ease:"sine.inOut"},7.0+i*.5);
+  tl.fromTo(id+" .sh",{x:0},{x:900,duration:.5,ease:"power2.inOut"},7.0+i*.5);
+  tl.to(id,{scale:1.05,duration:.2,yoyo:true,repeat:1,ease:"sine.inOut"},9.5+i*.5);
+  tl.fromTo(id+" .sh",{x:0},{x:900,duration:.5,ease:"power2.inOut",immediateRender:false},9.5+i*.5);
+});
+tl.fromTo("#handle",{scale:0,opacity:0},{scale:1,opacity:1,duration:.5,ease:"back.out(2.2)"},8.3);
+tl.to("#handle",{scale:1.05,duration:.25,yoyo:true,repeat:7,ease:"sine.inOut"},8.8);
+tl.fromTo("#trio",{y:620},{y:90,duration:.6,ease:"back.out(1.5)"},8.0);
+tl.to("#trio",{y:76,rotation:.6,duration:.5,yoyo:true,repeat:6,ease:"sine.inOut"},8.6);
+tl.to(["#wm","#wg"],{scale:1.03,duration:1.6,yoyo:true,repeat:2,ease:"sine.inOut"},6.8);
+tl.fromTo("#flash",{opacity:.0},{opacity:.35,duration:.06,yoyo:true,repeat:1},5.55);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+<script src="assets/scene3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=block" rel="stylesheet" />
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
+<style>
+/* ===== Charte Axya Group (variables CSS relevées sur axyagroup.fr le 16/12/2026) ===== */
+:root{
+  --bg:#060a2a; --bg-2:#0a0f3d; --bg-3:#111766;
+  --blue:#3b5bfd; --blue-2:#5b7bff; --cyan:#22d9c6; --sky:#35c6f4; --purple:#a45bff; --violet:#7b3ff2;
+  --magenta:#ef2f77; --orange:#ff8a3d;
+  --text:#f3f5ff; --muted:#aeb4dc; --soft:#7c82ad;
+  --card:rgba(24,30,92,.42); --card-2:rgba(30,38,110,.55); --stroke:rgba(140,160,255,.18); --stroke-2:rgba(140,160,255,.34);
+  --grad-hl:linear-gradient(95deg,#2fe0e6 0%,#5b8bff 45%,#a45bff 100%);
+  --grad-line:linear-gradient(90deg,#22d9c6,#3b5bfd 50%,#a45bff);
+  --grad-x:linear-gradient(120deg,#3b5bfd 0%,#9fb2ff 48%,#22d9c6 100%);
+  --font:"Outfit",system-ui,sans-serif; --font-tech:"Space Grotesk",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font);color:var(--text)}
+.layer{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.hl{background:var(--grad-hl);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .06em}
+.word{display:inline-block;will-change:transform,filter,opacity}
+.small{font-family:var(--font);font-weight:500;font-size:68px;color:var(--muted);letter-spacing:-1px}
+.big{font-family:var(--font);font-weight:800;font-size:170px;letter-spacing:-.035em;line-height:1}
+.headline{position:absolute;left:0;width:1080px;text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:14px;padding:16px 30px;border-radius:999px;font:600 30px/1 var(--font-tech);letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--stroke-2);background:rgba(30,38,110,.45);color:#7fe9ff}
+.kicker i{width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 16px currentColor}
+
+/* fond nuit + halos qui dérivent (comme le hero du site) */
+#bg{background:radial-gradient(120% 80% at 50% 0%,#0c1150 0%,#060a2a 55%,#050822 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px)}
+#b1{width:900px;height:900px;left:-320px;top:-160px;background:radial-gradient(circle,#3b5bfd55 0%,#3b5bfd00 70%)}
+#b2{width:1000px;height:1000px;left:420px;top:380px;background:radial-gradient(circle,#a45bff40 0%,#a45bff00 70%)}
+#b3{width:1000px;height:1000px;left:-240px;top:1120px;background:radial-gradient(circle,#22d9c63a 0%,#22d9c600 70%)}
+#b4{width:760px;height:760px;left:560px;top:1300px;background:radial-gradient(circle,#7b3ff240 0%,#7b3ff200 70%)}
+#gridf{position:absolute;left:-540px;top:1150px;width:2160px;height:1400px;transform:perspective(900px) rotateX(70deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(140,160,255,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(140,160,255,.16) 2px,transparent 2px);background-size:120px 120px;
+  -webkit-mask-image:linear-gradient(#000 0%,#0000 75%);mask-image:linear-gradient(#000 0%,#0000 75%)}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#grain{position:absolute;inset:-40px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+
+/* S2 */
+#burst{position:absolute;left:540px;top:1000px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#9fb2ff 25%,#3b5bfd66 50%,#3b5bfd00 70%);opacity:0}
+/* S3 */
+#axi{position:absolute;left:540px;top:1040px;width:780px}
+.pillg{display:inline-block;font-family:var(--font);font-weight:700;font-size:48px;color:#fff;padding:20px 40px;border-radius:999px;background:var(--grad-line);box-shadow:0 20px 50px -16px #3b5bfdaa}
+.spark{position:absolute;width:64px;height:64px}
+/* S4 */
+#n4wrap{position:absolute;left:0;top:520px;width:1080px;height:620px;text-align:center}
+.ghost{position:absolute;left:0;width:1080px;top:0;font:700 560px/1 var(--font-tech);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:3px rgba(140,160,255,.22);opacity:0}
+.stepw{position:absolute;left:0;width:1080px;text-align:center;opacity:0}
+.stepw .num{display:block;font:700 56px/1 var(--font-tech);color:#7fe9ff;letter-spacing:.06em;margin-bottom:18px}
+#prog{position:absolute;left:190px;top:1620px;width:700px;height:14px;display:flex;gap:16px}
+#prog div{flex:1;border-radius:8px;background:rgba(140,160,255,.18);overflow:hidden}
+#prog b{display:block;height:100%;width:100%;background:var(--grad-line);transform-origin:0 50%;transform:scaleX(0)}
+/* S5 */
+#s5stage{position:absolute;inset:0;perspective:1800px}
+.bcard{position:absolute;left:90px;width:900px;height:330px;border-radius:40px;background:var(--card);border:2px solid var(--stroke-2);backdrop-filter:blur(14px);
+  box-shadow:0 40px 90px -30px #000c,inset 0 1px 0 #ffffff22;padding:46px 50px;overflow:visible;transform-style:preserve-3d}
+.bcard .glow{position:absolute;inset:-2px;border-radius:40px;opacity:.55}
+.bcard .mk{width:88px;height:108px;object-fit:contain}
+.bcard h4{font-family:var(--font);font-weight:800;font-size:76px;letter-spacing:-2px;line-height:1;margin-top:14px}
+.bcard p{font-family:var(--font);font-weight:500;font-size:34px;color:var(--muted);margin-top:12px;line-height:1.2}
+.bcard .mascot{position:absolute;right:-20px;bottom:-30px;width:400px;transform-origin:50% 100%}
+.bcard .row{display:flex;align-items:center;gap:20px}
+.bcard .row span{font:600 24px/1 var(--font-tech);letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+/* S6 */
+.node{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;background:var(--card-2);border:3px solid var(--stroke-2);display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px -10px #3b5bfd99}
+.node svg{width:86px;height:86px}
+.nlab{position:absolute;left:0;top:0;width:360px;text-align:center;font-family:var(--font);font-weight:700;font-size:40px;line-height:1.08;color:#fff}
+#links{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.pulse{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 24px 6px #22d9c6}
+/* S7 */
+#s7bg{position:absolute;inset:0;background:linear-gradient(150deg,#2fe0e6 0%,#5b8bff 48%,#a45bff 100%)}
+.glossring{position:absolute;border-radius:50%;border:4px solid #ffffff45}
+.pw{position:absolute;left:0;width:1080px;top:640px;text-align:center;opacity:0}
+.pw .ic{width:170px;height:170px;margin:0 auto 40px;border-radius:50%;background:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 60px -20px #0a0f3d88}
+.pw .ic svg{width:92px;height:92px}
+.pw .bw{font-family:var(--font);font-weight:800;font-size:220px;letter-spacing:-.04em;line-height:.95;color:#fff;text-shadow:0 20px 60px #0a0f3d55}
+.pw .sw{font-family:var(--font);font-weight:600;font-size:74px;color:#0a0f3d;margin-top:18px}
+/* S9 */
+#wm{font:700 200px/1 var(--font-tech);letter-spacing:.04em;color:#fff}
+#wm b{background:var(--grad-x);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+#wg{display:flex;align-items:center;justify-content:center;gap:26px;font:500 46px/1 var(--font-tech);letter-spacing:.62em;padding-left:.62em;color:#dfe4ff}
+#wg i{width:70px;height:6px;border-radius:4px}
+#btn{position:absolute;left:540px;top:1140px;height:132px;padding:0 28px 0 64px;border-radius:999px;background:#fff;display:flex;align-items:center;gap:40px;color:#141a5a;font-family:var(--font);font-weight:700;font-size:48px;white-space:nowrap;overflow:hidden;box-shadow:0 26px 70px -18px #5b7bffaa}
+#btn .ar{width:88px;height:88px;border-radius:50%;background:#e4e8ff;display:flex;align-items:center;justify-content:center}
+#shine{position:absolute;top:-20px;left:-200px;width:120px;height:180px;background:linear-gradient(90deg,#fff0,#c9d4ffcc,#fff0);transform:skewX(-20deg)}
+#trio{position:absolute;left:540px;top:1920px;width:980px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+
+  <!-- ============ AUDIO ============ -->
+  <audio id="a-s1" class="clip" data-start="0.68" data-duration="0.5" data-track-index="21" data-volume="0.55" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-w1" class="clip" data-start="1.8" data-duration="0.6" data-track-index="22" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-t1" class="clip" data-start="2.5" data-duration="0.6" data-track-index="23" data-volume="0.4" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a-b1" class="clip" data-start="3.7" data-duration="0.6" data-track-index="24" data-volume="0.55" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-w2" class="clip" data-start="5.45" data-duration="0.6" data-track-index="25" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-c1" class="clip" data-start="6.35" data-duration="0.13" data-track-index="26" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-c2" class="clip" data-start="6.9" data-duration="0.13" data-track-index="27" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-c3" class="clip" data-start="7.45" data-duration="0.13" data-track-index="28" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-w3" class="clip" data-start="7.9" data-duration="0.6" data-track-index="29" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-wh" class="clip" data-start="9.45" data-duration="0.6" data-track-index="31" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-b2" class="clip" data-start="8.65" data-duration="0.6" data-track-index="30" data-volume="0.45" src="assets/sfx-bubble.mp3"></audio>
+
+  <!-- ============ FOND NUIT PERMANENT ============ -->
+  <div id="bg" class="clip layer" data-start="0" data-duration="10" data-track-index="0">
+    <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div><div id="b4" class="blob"></div>
+    <div id="gridf"></div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas arrière ============ -->
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="10" data-track-index="16" width="1080" height="1920"></canvas>
+
+  <!-- ============ S1 : le X se verrouille, « Innover aujourd'hui, » ============ -->
+  <div id="s1" class="clip layer" data-start="0" data-duration="2.1" data-track-index="1">
+    <div id="h1" class="headline" style="top:1210px">
+      <div class="word small" id="h1a" style="font-size:80px">Innover</div><br/>
+      <div class="word big hl" id="h1b" style="font-size:150px">aujourd'hui,</div>
+    </div>
+  </div>
+
+  <!-- ============ S2 : tunnel, « construire demain. » ============ -->
+  <div id="s2" class="clip layer" data-start="1.95" data-duration="2.15" data-track-index="2">
+    <div id="h2bg" style="position:absolute;left:-60px;top:700px;width:1200px;height:520px;border-radius:50%;background:radial-gradient(closest-side,#060a2aee 0%,#060a2acc 55%,#060a2a00 100%);opacity:0"></div>
+    <div id="h2" class="headline" style="top:800px">
+      <div class="word small" id="h2a" style="font-size:84px;color:#fff">construire</div><br/>
+      <div class="word big hl" id="h2b" style="font-size:230px">demain.</div>
+    </div>
+    <div id="burst"></div>
+  </div>
+
+  <!-- ============ S3 : Axi ============ -->
+  <div id="s3" class="clip layer" data-start="3.6" data-duration="2.25" data-track-index="3">
+    <img id="axi" src="assets/axi-700.webp" />
+    <svg class="spark" id="sp1" viewBox="0 0 24 24" style="left:150px;top:700px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#22d9c6"/></svg>
+    <svg class="spark" id="sp2" viewBox="0 0 24 24" style="left:880px;top:760px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#a45bff"/></svg>
+    <svg class="spark" id="sp3" viewBox="0 0 24 24" style="left:860px;top:1330px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#5b7bff"/></svg>
+    <svg class="spark" id="sp4" viewBox="0 0 24 24" style="left:140px;top:1300px"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#35c6f4"/></svg>
+    <div class="headline" style="top:200px">
+      <div class="word small" id="h3a" style="font-size:76px">Voici</div><br/>
+      <div class="word big hl" id="h3b" style="font-size:230px">Axi</div>
+    </div>
+    <div class="headline" style="top:1500px"><div class="word pillg" id="h3c" style="opacity:0">Un bras par étape</div></div>
+  </div>
+
+  <!-- ============ S4 : la méthode en 4 étapes ============ -->
+  <div id="s4" class="clip layer" data-start="5.6" data-duration="2.55" data-track-index="4">
+    <div class="headline" style="top:200px"><div class="kicker word" id="k4"><i></i>La méthode</div></div>
+    <div id="n4wrap">
+      <div class="ghost" id="g1">01</div><div class="ghost" id="g2">02</div><div class="ghost" id="g3">03</div><div class="ghost" id="g4">04</div>
+    </div>
+    <div class="stepw" id="w1" style="top:1270px"><span class="num">01</span><span class="big hl" style="font-size:150px">Explorer</span></div>
+    <div class="stepw" id="w2" style="top:1270px"><span class="num">02</span><span class="big hl" style="font-size:150px">Construire</span></div>
+    <div class="stepw" id="w3" style="top:1270px"><span class="num">03</span><span class="big hl" style="font-size:150px">Mesurer</span></div>
+    <div class="stepw" id="w4" style="top:1270px"><span class="num">04</span><span class="big hl" style="font-size:136px">Faire grandir</span></div>
+    <div id="prog"><div><b id="pg1"></b></div><div><b id="pg2"></b></div><div><b id="pg3"></b></div><div><b id="pg4"></b></div></div>
+  </div>
+
+  <!-- ============ S5 : deux marques ============ -->
+  <div id="s5" class="clip layer" data-start="8.0" data-duration="2.0" data-track-index="5">
+    <div class="headline" style="top:190px">
+      <div class="word big" id="h5a" style="font-size:130px">Deux <span class="hl">marques</span></div>
+    </div>
+    <div class="headline" style="top:170px">
+      <div class="word small" id="h5b" style="opacity:0">une même</div><br/>
+      <div class="word big hl" id="h5c" style="font-size:150px;opacity:0">énergie.</div>
+    </div>
+    <div id="s5stage">
+      <div class="bcard" id="bc1" style="top:600px">
+        <div class="glow" style="background:linear-gradient(120deg,#3b5bfd33,#22d9c600 60%)"></div>
+        <div class="row"><img class="mk" src="assets/hakily-mark.png" /><span>IA &amp; Automatisation</span></div>
+        <h4>Hakily</h4>
+        <p>pour les TPE &amp; PME</p>
+        <img class="mascot" id="owl" src="assets/hakily-owl.webp" />
+      </div>
+      <div class="bcard" id="bc2" style="top:1030px">
+        <div class="glow" style="background:linear-gradient(120deg,#a45bff33,#ef2f7700 60%)"></div>
+        <div class="row"><img class="mk" src="assets/cleavenir-mark.png" /><span>Orientation</span></div>
+        <h4>CléAvenir</h4>
+        <p>formation et avenir pro</p>
+        <img class="mascot" id="panda" src="assets/cleavenir-panda.webp" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas avant ============ -->
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="10" data-track-index="17" width="1080" height="1920"></canvas>
+
+  <!-- flash blanc + grain -->
+  <div id="fx" class="clip layer" data-start="0" data-duration="10" data-track-index="15" style="pointer-events:none">
+    <div id="flash"></div>
+    <div id="toHak" style="position:absolute;overflow:hidden;background:#f6f9ff;opacity:0">
+      <div id="toHakGlow" style="position:absolute;left:50%;top:50%;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;background:radial-gradient(circle,#3366ff22 0%,#14c8e614 35%,#f6f9ff00 65%)"></div>
+      <img id="toHakLogo" src="assets/logo-hakily-light.png" style="position:absolute;left:50%;top:50%;width:700px;margin:-97px 0 0 -350px" />
+    </div>
+    <svg id="grain" width="1160" height="2000"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = rng(20261216);
+const $ = s => document.querySelector(s);
+const tl = gsap.timeline({ paused: true });
+const IN = (id,t,o={}) => tl.fromTo(id,{y:60,opacity:0,filter:"blur(14px)"},Object.assign({y:0,opacity:1,filter:"blur(0px)",duration:.38,ease:"power3.out"},o),t);
+const POP = (id,t,o={}) => tl.fromTo(id,{scale:1.8,opacity:0,filter:"blur(24px)"},Object.assign({scale:1,opacity:1,filter:"blur(0px)",duration:.42,ease:"back.out(2)"},o),t);
+const OUT = (ids,t,o={}) => tl.to(ids,Object.assign({y:-220,opacity:0,filter:"blur(18px)",duration:.28,ease:"power3.in",stagger:.03},o),t);
+gsap.set(["#axi","#burst","#btn"],{xPercent:-50,yPercent:-50});
+gsap.set("#trio",{xPercent:-50,yPercent:-100,transformOrigin:"50% 100%"});
+gsap.set([".node"],{xPercent:-50,yPercent:-50});
+gsap.set([".nlab"],{xPercent:-50});
+gsap.set(".pulse",{xPercent:-50,yPercent:-50,opacity:0});
+gsap.set(["#owl","#panda"],{transformOrigin:"50% 100%"});
+
+/* ---------- fond : dérive permanente, grille qui avance, grain qui vibre ---------- */
+tl.to("#b1",{x:280,y:240,scale:1.15,duration:18,ease:"sine.inOut"},0);
+tl.to("#b2",{x:-320,y:180,scale:.9,duration:18,ease:"sine.inOut"},0);
+tl.to("#b3",{x:260,y:-280,duration:18,ease:"sine.inOut"},0);
+tl.to("#b4",{x:-300,y:-220,scale:1.2,duration:18,ease:"sine.inOut"},0);
+tl.fromTo("#gridf",{backgroundPosition:"0px 0px"},{backgroundPosition:"0px 2160px",duration:18,ease:"none"},0);
+tl.to("#grain",{x:-40,y:-40,duration:18,ease:"steps(216)"},0);
+tl.fromTo("#flash",{opacity:.85},{opacity:0,duration:.25,ease:"power2.out"},0);
+
+/* ---------- S1 : le X se verrouille (0 - 2,1 s), X en 3D dans scene3d.js ---------- */
+IN("#h1a",.38);
+POP("#h1b",.62);
+tl.to("#h1",{scale:1.06,duration:1.1,ease:"sine.inOut"},.9);
+tl.fromTo("#gridf",{opacity:0},{opacity:1,duration:.8},.2);
+OUT(["#h1a","#h1b"],1.72,{y:260});
+
+/* ---------- S2 : on traverse le tunnel, « construire demain. » (1,95 - 3,8 s) ---------- */
+tl.fromTo("#h2a",{scale:.3,opacity:0,filter:"blur(20px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"power3.out"},2.3);
+POP("#h2b",2.48,{duration:.45});
+tl.fromTo("#h2bg",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.4,ease:"power2.out"},2.3);
+tl.to("#h2bg",{opacity:0,duration:.25},3.42);
+tl.to("#h2",{scale:1.05,duration:.9,ease:"sine.inOut"},2.75);
+tl.to(["#h2a","#h2b"],{scale:.15,opacity:0,filter:"blur(18px)",duration:.3,ease:"power3.in",stagger:.03},3.42);
+tl.fromTo("#burst",{scale:.2,opacity:0},{scale:9,opacity:1,duration:.32,ease:"power2.in"},3.48);
+tl.to("#burst",{opacity:0,duration:.25,ease:"power2.out"},3.8);
+tl.to("#gridf",{opacity:.35,duration:.4},3.6);
+
+/* ---------- S3 : Axi (3,6 - 5,85 s) ---------- */
+tl.fromTo("#axi",{scale:.2,opacity:0,rotation:-14,y:120},{scale:1,opacity:1,rotation:0,y:0,duration:.55,ease:"back.out(2)"},3.68);
+tl.to("#axi",{y:-24,rotation:2,duration:.4,yoyo:true,repeat:3,ease:"sine.inOut"},4.23);
+["#sp1","#sp2","#sp3","#sp4"].forEach((s,i)=>{tl.fromTo(s,{scale:0,rotation:-90},{scale:1.2,rotation:0,duration:.35,ease:"back.out(3)"},3.95+i*.1);
+  tl.to(s,{scale:.7,rotation:45,y:-30,duration:.25,yoyo:true,repeat:1,ease:"sine.inOut"},4.35+i*.1);});
+IN("#h3a",3.95);
+POP("#h3b",4.1);
+tl.to("#h3a",{y:-40,opacity:0,filter:"blur(10px)",duration:.22},4.78);
+tl.to("#h3b",{y:-60,scale:.85,duration:.3,ease:"power2.out"},4.78);
+tl.fromTo("#h3c",{y:60,opacity:0,scale:.6},{y:0,opacity:1,scale:1,duration:.38,ease:"back.out(2.5)"},4.85);
+tl.to("#h3c",{scale:1.05,duration:.18,yoyo:true,repeat:1,ease:"sine.inOut"},5.24);
+tl.to("#axi",{scale:.3,opacity:0,filter:"blur(10px)",duration:.32,ease:"power3.in"},5.45);
+OUT(["#h3b","#h3c"],5.45);
+tl.to(["#sp1","#sp2","#sp3","#sp4"],{scale:0,opacity:0,duration:.25,ease:"power3.in"},5.45);
+tl.to("#flash",{opacity:.6,duration:.08},5.66);
+tl.to("#flash",{opacity:0,duration:.25,ease:"power2.out"},5.74);
+
+/* ---------- S4 : la méthode (5,65 - 8,1 s), objets 3D dans scene3d.js ---------- */
+tl.fromTo("#k4",{y:-60,opacity:0,scale:.7},{y:0,opacity:1,scale:1,duration:.35,ease:"back.out(2.5)"},5.72);
+[[1,5.8,6.33],[2,6.35,6.88],[3,6.9,7.43],[4,7.45,7.95]].forEach(([i,a,b])=>{
+  tl.fromTo("#w"+i,{y:90,opacity:0,filter:"blur(16px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.26,ease:"power3.out"},a);
+  if(i<4) tl.to("#w"+i,{y:-90,opacity:0,filter:"blur(16px)",duration:.16,ease:"power3.in"},b-.12);
+  tl.fromTo("#g"+i,{opacity:0,scale:.8,x:i%2?-60:60},{opacity:1,scale:1,x:0,duration:.35,ease:"power2.out"},a);
+  if(i<4) tl.to("#g"+i,{opacity:0,scale:1.15,duration:.16,ease:"power2.in"},b-.12);
+  tl.to("#pg"+i,{scaleX:1,duration:.4,ease:"power2.out"},a+.05);
+});
+OUT(["#k4","#w4","#g4","#prog"],7.88,{y:-420,duration:.26});
+
+/* ---------- S5 : deux marques, une même énergie (8,05 - 10,45 s) ---------- */
+POP("#h5a",8.12,{duration:.4});
+tl.to("#h5a",{y:-60,opacity:0,filter:"blur(14px)",duration:.22,ease:"power3.in"},8.88);
+IN("#h5b",8.98,{duration:.3});
+POP("#h5c",9.06,{duration:.36});
+tl.fromTo("#bc1",{x:-1100,rotationY:55,filter:"blur(14px)"},{x:0,rotationY:-6,filter:"blur(0px)",duration:.55,ease:"back.out(1.4)"},8.25);
+tl.fromTo("#bc2",{x:1100,rotationY:-55,filter:"blur(14px)"},{x:0,rotationY:6,filter:"blur(0px)",duration:.55,ease:"back.out(1.4)"},8.4);
+tl.to("#bc1",{rotationY:5,y:-10,duration:1.3,ease:"sine.inOut"},8.8);
+tl.to("#bc2",{rotationY:-5,y:10,duration:1.3,ease:"sine.inOut"},8.95);
+tl.fromTo("#owl",{y:260,scale:.4,opacity:0},{y:0,scale:1,opacity:1,duration:.45,ease:"back.out(2)"},8.6);
+tl.fromTo("#panda",{y:260,scale:.4,opacity:0},{y:0,scale:1,opacity:1,duration:.45,ease:"back.out(2)"},8.75);
+tl.to("#owl",{rotation:-4,y:-14,duration:.3,yoyo:true,repeat:3,ease:"sine.inOut"},9.05);
+tl.to("#panda",{rotation:4,y:-14,duration:.3,yoyo:true,repeat:3,ease:"sine.inOut"},9.2);
+/* ---------- passage vers Hakily : la carte Hakily devient l'écran (9,42 - 10 s) ---------- */
+tl.to("#bc2",{x:1200,rotationY:-40,filter:"blur(12px)",duration:.35,ease:"power3.in"},9.42);
+OUT(["#h5b","#h5c"],9.5,{y:-160});
+tl.fromTo("#toHak",{left:90,top:600,width:900,height:330,borderRadius:40,opacity:0},{opacity:1,duration:.14,ease:"power1.out"},9.42);
+tl.to("#toHak",{left:0,top:0,width:1080,height:1920,borderRadius:0,duration:.42,ease:"power3.inOut"},9.56);
+tl.fromTo("#toHakLogo",{scale:.62,opacity:0},{scale:.62,opacity:1,duration:.14},9.42);
+tl.to("#toHakLogo",{scale:1,duration:.42,ease:"power3.inOut"},9.56);
+tl.fromTo("#toHakGlow",{opacity:0},{opacity:1,duration:.4},9.58);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+<script src="assets/scene3d.js"></script>
+</body>
+</html>

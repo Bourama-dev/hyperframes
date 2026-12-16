@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet" />
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
+<style>
+/* ===== Charte Hakily (variables CSS relevées sur hakily.fr le 16/12/2026) ===== */
+:root{
+  --ink:#0a1430; --paper:#f6f9ff; --mist:#4a5577; --soft:#8790ad;
+  --blue:#3366ff; --blue-2:#2f80ff; --sky:#0e9fe0; --cyan:#14c8e6; --red:#e5484d;
+  --stroke:#0a143014; --stroke-2:#0a143029;
+  --grad:linear-gradient(95deg,#3366ff 0%,#1597f0 60%,#14c8e6 100%);
+  --grad-2:linear-gradient(95deg,#2a5bff 0%,#1597f0 50%,#0fbad8 100%);
+  --font-d:"Lexend",system-ui,sans-serif; --font-b:"Inter",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font-b);color:var(--ink)}
+.layer{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .06em .08em}
+.word{display:inline-block;will-change:transform,filter,opacity}
+.small{font-family:var(--font-d);font-weight:500;font-size:76px;color:var(--mist);letter-spacing:-1px}
+.big{font-family:var(--font-d);font-weight:700;font-size:170px;letter-spacing:-.04em;line-height:1.02}
+.headline{position:absolute;left:0;width:1080px;text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:16px;font:600 30px/1 var(--font-d);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.kicker b{color:var(--blue);font-weight:600}
+.kicker i{width:20px;height:20px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 10px #14c8e62a,0 0 24px #14c8e6}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#grain{position:absolute;inset:-40px;opacity:.05;mix-blend-mode:multiply;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+
+/* fond papier + halos + grille du site */
+#bg{background:var(--paper)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#b1{width:900px;height:900px;left:-300px;top:-200px;background:radial-gradient(circle,#3366ff30 0%,#3366ff00 70%)}
+#b2{width:1000px;height:1000px;left:420px;top:300px;background:radial-gradient(circle,#14c8e633 0%,#14c8e600 70%)}
+#b3{width:1000px;height:1000px;left:-260px;top:1150px;background:radial-gradient(circle,#0e9fe02a 0%,#0e9fe000 70%)}
+#grid{position:absolute;left:-120px;top:-120px;width:1320px;height:2160px;
+  background-image:linear-gradient(#0a14300b 2px,transparent 2px),linear-gradient(90deg,#0a14300b 2px,transparent 2px);background-size:96px 96px}
+#dots{position:absolute;left:0;top:1500px;width:1080px;height:420px;background-image:radial-gradient(#3366ff55 2.4px,transparent 2.6px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(#0000,#000 80%);mask-image:linear-gradient(#0000,#000 80%);opacity:.55}
+
+/* téléphone en CSS 3D */
+#stage{position:absolute;inset:0;perspective:2200px}
+#phone{position:absolute;left:290px;top:600px;width:500px;height:1020px;border-radius:86px;background:linear-gradient(145deg,#1b2650,#0a1430 60%);padding:18px;
+  box-shadow:0 60px 120px -40px #0a143088,inset 0 0 0 3px #ffffff1c;transform-style:preserve-3d}
+#scr{position:relative;width:100%;height:100%;border-radius:70px;background:#f6f9ff;overflow:hidden}
+#notch{position:absolute;left:50%;top:22px;width:150px;height:42px;margin-left:-75px;border-radius:30px;background:#0a1430;z-index:5}
+#clock{position:absolute;left:0;top:80px;width:100%;text-align:center;font:600 34px/1 var(--font-d);color:var(--ink)}
+.pscreen{position:absolute;inset:0;opacity:0}
+.avatar{width:190px;height:190px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--grad);box-shadow:0 20px 50px -14px #3366ffaa}
+.avatar svg{width:96px;height:96px}
+.caller{font:700 50px/1.1 var(--font-d);text-align:center;margin-top:34px;color:var(--ink)}
+.callsub{font:500 30px/1.2 var(--font-b);text-align:center;margin-top:12px;color:var(--mist)}
+.cbtn{position:absolute;bottom:110px;width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.cbtn svg{width:62px;height:62px}
+#missed{position:absolute;left:28px;right:28px;top:150px;padding:26px 28px;border-radius:30px;background:#fff;box-shadow:0 20px 50px -20px #0a143055;display:flex;gap:20px;align-items:center;opacity:0}
+#missed .ic{width:76px;height:76px;border-radius:22px;background:#e5484d;display:flex;align-items:center;justify-content:center;flex:none}
+#missed .ic svg{width:42px;height:42px}
+#missed b{display:block;font:700 30px/1.1 var(--font-d);color:var(--ink)}
+#missed span{font:500 24px/1.2 var(--font-b);color:var(--mist)}
+.bub{position:absolute;max-width:380px;padding:22px 26px;border-radius:30px;font:500 27px/1.3 var(--font-b);opacity:0}
+.bub small{display:block;font:600 20px/1 var(--font-d);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;opacity:.75}
+.bub.cl{left:26px;background:#fff;color:var(--ink);border-bottom-left-radius:8px;box-shadow:0 14px 30px -16px #0a143055}
+.bub.hk{right:26px;background:var(--grad);color:#fff;border-bottom-right-radius:8px;box-shadow:0 18px 40px -16px #3366ffaa}
+.live{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:#14c8e61f;font:600 24px/1 var(--font-d);color:#0b8ea6;white-space:nowrap}
+.live i{width:14px;height:14px;border-radius:50%;background:#14c8e6}
+.eq{display:flex;gap:8px;align-items:center;justify-content:center;height:80px;margin-top:30px}
+.eq b{display:block;width:12px;border-radius:8px;background:var(--grad);height:30px}
+
+/* cartes du site (blanches, tuile icône dégradée) */
+.card{position:absolute;display:flex;align-items:center;gap:30px;padding:36px 44px;border-radius:40px;background:#fff;box-shadow:0 40px 90px -30px #0a143055,0 0 0 2px #0a143010}
+.card .ic{width:120px;height:120px;border-radius:32px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 16px 36px -12px #3366ffaa}
+.card .ic.dk{background:linear-gradient(145deg,#1b2650,#0a1430)}
+.card .ic svg{width:62px;height:62px}
+.card b{display:block;font:700 54px/1.05 var(--font-d);color:var(--ink);letter-spacing:-1px}
+.card span{display:block;font:500 34px/1.2 var(--font-b);color:var(--mist);margin-top:10px}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:14px;padding:22px 34px;border-radius:999px;background:#fff;box-shadow:0 20px 50px -20px #0a143055,0 0 0 2px #0a143012;font:600 40px/1 var(--font-d);color:var(--ink);white-space:nowrap}
+.chip i{width:40px;height:40px;border-radius:50%;border:4px solid var(--blue);display:flex;align-items:center;justify-content:center}
+.chip i:after{content:"";width:12px;height:7px;border-left:4px solid var(--blue);border-bottom:4px solid var(--blue);transform:translateY(-2px) rotate(-45deg)}
+.pillg{display:inline-block;font:600 46px/1 var(--font-d);color:#fff;padding:24px 44px;border-radius:999px;background:var(--grad);box-shadow:0 24px 50px -16px #3366ffaa}
+
+/* étapes */
+.ghost{position:absolute;left:0;width:1080px;top:560px;text-align:center;font:800 520px/1 var(--font-d);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:3px #3366ff2e;opacity:0}
+.stepw{position:absolute;left:0;width:1080px;top:1300px;text-align:center;opacity:0}
+.stepw .num{display:block;font:600 50px/1 var(--font-d);color:var(--blue);letter-spacing:.12em;margin-bottom:16px}
+#prog{position:absolute;left:190px;top:1620px;width:700px;height:14px;display:flex;gap:16px}
+#prog div{flex:1;border-radius:8px;background:#0a143014;overflow:hidden}
+#prog b{display:block;height:100%;width:100%;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
+
+/* offres : carrousel CSS 3D */
+#car{position:absolute;left:540px;top:1080px;width:0;height:0;transform-style:preserve-3d}
+.ocard{position:absolute;left:-330px;top:-300px;width:660px;height:600px;border-radius:48px;background:#fff;padding:54px 50px;box-shadow:0 50px 100px -40px #0a143066,0 0 0 2px #0a143012;backface-visibility:hidden}
+.ocard .ic{width:130px;height:130px;border-radius:36px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 36px -12px #3366ffaa}
+.ocard .ic svg{width:68px;height:68px}
+.ocard h4{font:700 66px/1.04 var(--font-d);letter-spacing:-1.5px;margin-top:40px;color:var(--ink)}
+.ocard p{font:500 32px/1.3 var(--font-b);color:var(--mist);margin-top:20px}
+.ocard .tag{position:absolute;right:44px;top:54px;padding:14px 24px;border-radius:999px;background:var(--grad);color:#fff;font:600 26px/1 var(--font-d);letter-spacing:.04em}
+
+/* panneau dégradé */
+#pbg{position:absolute;inset:0;background:linear-gradient(150deg,#3366ff 0%,#1597f0 52%,#14c8e6 100%)}
+.glossring{position:absolute;border-radius:50%;border:4px solid #ffffff45}
+
+/* appel à l'action */
+#btn{position:absolute;left:540px;top:1180px;height:136px;padding:0 30px 0 64px;border-radius:999px;background:var(--grad);display:flex;align-items:center;gap:36px;color:#fff;font:600 46px/1 var(--font-d);white-space:nowrap;overflow:hidden;box-shadow:0 30px 70px -20px #3366ffaa}
+#btn .ar{width:90px;height:90px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+#shine{position:absolute;top:-20px;left:-200px;width:120px;height:180px;background:linear-gradient(90deg,#fff0,#ffffffaa,#fff0);transform:skewX(-20deg)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="24" data-width="1080" data-height="1920">
+
+  <!-- ============ BRUITAGES (la musique est mixée à l'assemblage) ============ -->
+  <audio id="a1" class="clip" data-start="0.45" data-duration="0.6" data-track-index="21" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a2" class="clip" data-start="1.0" data-duration="0.5" data-track-index="22" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a3" class="clip" data-start="2.1" data-duration="0.6" data-track-index="23" data-volume="0.45" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a4" class="clip" data-start="2.6" data-duration="0.6" data-track-index="24" data-volume="0.45" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a5" class="clip" data-start="3.9" data-duration="0.6" data-track-index="25" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a6" class="clip" data-start="4.15" data-duration="0.6" data-track-index="26" data-volume="0.55" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a7" class="clip" data-start="5.9" data-duration="0.6" data-track-index="27" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a8" class="clip" data-start="6.9" data-duration="0.13" data-track-index="28" data-volume="0.55" src="assets/sfx-click.mp3"></audio>
+  <audio id="a9" class="clip" data-start="8.3" data-duration="0.6" data-track-index="29" data-volume="0.4" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a10" class="clip" data-start="9.1" data-duration="0.6" data-track-index="30" data-volume="0.4" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a11" class="clip" data-start="9.85" data-duration="0.6" data-track-index="31" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a12" class="clip" data-start="10.3" data-duration="0.6" data-track-index="32" data-volume="0.45" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a13" class="clip" data-start="12.1" data-duration="0.5" data-track-index="33" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a14" class="clip" data-start="14.1" data-duration="0.13" data-track-index="34" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a15" class="clip" data-start="14.6" data-duration="0.13" data-track-index="35" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a16" class="clip" data-start="15.1" data-duration="0.13" data-track-index="36" data-volume="0.5" src="assets/sfx-click.mp3"></audio>
+  <audio id="a17" class="clip" data-start="15.85" data-duration="0.6" data-track-index="37" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a18" class="clip" data-start="17.9" data-duration="0.6" data-track-index="38" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a19" class="clip" data-start="18.25" data-duration="0.6" data-track-index="39" data-volume="0.5" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a20" class="clip" data-start="20.2" data-duration="0.6" data-track-index="40" data-volume="0.5" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a21" class="clip" data-start="22.6" data-duration="0.94" data-track-index="41" data-volume="0.4" src="assets/sfx-scan.mp3"></audio>
+  <audio id="a22" class="clip" data-start="23.4" data-duration="0.6" data-track-index="42" data-volume="0.55" src="assets/sfx-whoosh.mp3"></audio>
+
+  <!-- ============ FOND PAPIER PERMANENT ============ -->
+  <div id="bg" class="clip layer" data-start="0" data-duration="24" data-track-index="0">
+    <div id="grid"></div>
+    <div id="b1" class="blob"></div><div id="b2" class="blob"></div><div id="b3" class="blob"></div>
+    <div id="dots"></div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas arrière ============ -->
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="24" data-track-index="16" width="1080" height="1920"></canvas>
+
+  <!-- ============ B1 : Décroché. Toujours. (0 - 2 s) ============ -->
+  <div id="s1" class="clip layer" data-start="0" data-duration="2.05" data-track-index="1">
+    <img id="logo1" src="assets/logo-hakily-light.png" class="abs" style="left:190px;top:863px;width:700px" />
+    <div class="headline" style="top:250px"><div class="kicker word" id="k1"><i></i>Pour les <b>TPE &amp; PME</b></div></div>
+    <div class="headline" style="top:820px">
+      <div class="word big" id="h1a" style="font-size:180px;opacity:0">Décroché.</div><br/>
+      <div class="word big hl" id="h1b" style="font-size:200px;opacity:0">Toujours.</div>
+    </div>
+  </div>
+
+  <!-- ============ TÉLÉPHONE (2 - 10 s) ============ -->
+  <div id="sp" class="clip layer" data-start="1.9" data-duration="8.3" data-track-index="2">
+    <div id="stage">
+      <div id="phone">
+        <div id="scr">
+          <div id="notch"></div>
+          <div id="clock">17:30</div>
+          <!-- écran 1 : appel qui sonne puis manqué -->
+          <div class="pscreen" id="ps1" style="opacity:1">
+            <div style="position:absolute;left:0;right:0;top:300px">
+              <div class="avatar" id="av1" style="background:linear-gradient(145deg,#8790ad,#4a5577)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+              <div class="caller">Client</div><div class="callsub" id="ring1">Appel entrant…</div>
+            </div>
+            <div id="missed"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/><path d="M17 3l5 5M22 3l-5 5"/></svg></div><div><b>Appel manqué</b><span>Client · 17:30</span></div></div>
+          </div>
+          <!-- écran 2 : Hakily décroche -->
+          <div class="pscreen" id="ps2">
+            <div style="position:absolute;left:0;right:0;top:260px">
+              <div class="avatar" id="av2"><img src="assets/hakily-mark.png" style="width:86px" /></div>
+              <div class="caller">Appel entrant</div><div class="callsub">Hakily décroche pour toi</div>
+              <div class="eq" id="eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+            </div>
+            <div class="cbtn" id="decline" style="left:60px;background:#e5484d"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+            <div class="cbtn" id="accept" style="right:60px;background:var(--grad)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
+          </div>
+          <!-- écran 3 : la conversation (exemple du site) -->
+          <div class="pscreen" id="ps3">
+            <div class="live"><i></i>Appel en cours · en direct</div>
+            <div class="bub cl" id="bu1" style="top:250px"><small>Client</small>Bonjour, j’ai une fuite sous l’évier, vous pouvez passer ?</div>
+            <div class="bub hk" id="bu2" style="top:520px"><small>Hakily</small>Bien sûr. L’eau coule-t-elle encore en ce moment ?</div>
+            <div class="bub cl" id="bu3" style="top:770px;font-size:40px;padding:18px 26px">• • •</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ textes au-dessus du téléphone ============ -->
+  <div id="s2" class="clip layer" data-start="1.95" data-duration="2.05" data-track-index="3">
+    <div class="headline" style="top:150px">
+      <div class="word small" id="h2a">Appel</div><br/>
+      <div class="word big" id="h2b" style="font-size:150px;color:#e5484d">manqué ?</div>
+    </div>
+  </div>
+
+  <!-- ============ B3 : Voici Hakily (4 - 6 s) ============ -->
+  <div id="s3" class="clip layer" data-start="3.9" data-duration="2.15" data-track-index="4">
+    <img id="owl" src="assets/hakily-owl.webp" class="abs" style="left:540px;top:1040px;width:760px" />
+    <div class="headline" style="top:170px">
+      <div class="word small" id="h3a">Voici</div><br/>
+      <div class="word big hl" id="h3b" style="font-size:210px">Hakily</div>
+    </div>
+    <div class="headline" style="top:1560px"><div class="word pillg" id="h3c" style="opacity:0">Assistant téléphonique IA</div></div>
+  </div>
+
+  <div id="s4" class="clip layer" data-start="5.95" data-duration="2.1" data-track-index="5">
+    <div class="headline" style="top:150px">
+      <div class="word small" id="h4a">Il</div><br/>
+      <div class="word big hl" id="h4b" style="font-size:150px">décroche</div>
+    </div>
+  </div>
+  <div id="s5" class="clip layer" data-start="7.95" data-duration="2.1" data-track-index="6">
+    <div class="headline" style="top:150px">
+      <div class="word small" id="h5a">Il</div><br/>
+      <div class="word big hl" id="h5b" style="font-size:150px">qualifie</div>
+    </div>
+  </div>
+
+  <!-- ============ B6 : SMS récapitulatif (10 - 12 s) ============ -->
+  <div id="s6" class="clip layer" data-start="9.9" data-duration="2.15" data-track-index="7">
+    <div class="headline" style="top:220px">
+      <div class="word small" id="h6a">SMS</div><br/>
+      <div class="word big hl" id="h6b" style="font-size:190px">récap</div>
+    </div>
+    <div class="card" id="sms" style="left:110px;top:860px;width:860px">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M7 9h10M7 13h6"/></svg></div>
+      <div><b>SMS récapitulatif</b><span>Après chaque appel</span></div>
+    </div>
+    <div class="chip" id="c1" style="left:120px;top:1190px"><i></i>Besoin</div>
+    <div class="chip" id="c2" style="left:520px;top:1300px"><i></i>Urgence</div>
+    <div class="chip" id="c3" style="left:230px;top:1420px"><i></i>Coordonnées</div>
+  </div>
+
+  <!-- ============ B7 : Urgence transférée (12 - 14 s) ============ -->
+  <div id="s7" class="clip layer" data-start="11.95" data-duration="2.1" data-track-index="8">
+    <div class="card" id="urg" style="left:110px;top:900px;width:860px">
+      <div class="ic dk" id="urgic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+      <div><b>Selon tes règles</b><span>Il te transfère les urgences</span></div>
+    </div>
+    <div class="headline" style="top:220px">
+      <div class="word small" id="h7a">Urgence</div><br/>
+      <div class="word big hl" id="h7b" style="font-size:170px">transférée</div>
+    </div>
+  </div>
+
+  <!-- ============ B8 : comment ça marche (14 - 16 s) ============ -->
+  <div id="s8" class="clip layer" data-start="13.95" data-duration="2.1" data-track-index="9">
+    <div class="headline" style="top:190px"><div class="kicker word" id="k8"><i></i>Comment <b>ça marche</b></div></div>
+    <div class="ghost" id="g1">01</div><div class="ghost" id="g2">02</div><div class="ghost" id="g3">03</div><div class="ghost" id="g4">04</div>
+    <div class="stepw" id="w1"><span class="num">01</span><span class="big hl" style="font-size:120px">Disponibilité</span></div>
+    <div class="stepw" id="w2"><span class="num">02</span><span class="big hl" style="font-size:120px">Qualification</span></div>
+    <div class="stepw" id="w3"><span class="num">03</span><span class="big hl" style="font-size:120px">Transmission</span></div>
+    <div class="stepw" id="w4"><span class="num">04</span><span class="big hl" style="font-size:100px">Accompagnement</span></div>
+    <div id="prog"><div><b id="pg1"></b></div><div><b id="pg2"></b></div><div><b id="pg3"></b></div><div><b id="pg4"></b></div></div>
+  </div>
+
+  <!-- ============ B9 : offres sur mesure (16 - 18 s) ============ -->
+  <div id="s9" class="clip layer" data-start="15.95" data-duration="2.1" data-track-index="10" style="perspective:2000px">
+    <div class="headline" style="top:180px">
+      <div class="word small" id="h9a">Sur</div><br/>
+      <div class="word big hl" id="h9b" style="font-size:180px">mesure</div>
+    </div>
+    <div id="car">
+      <div class="ocard" id="o1" style="transform:rotateY(0deg) translateZ(430px)"><div class="tag">Prioritaire</div><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div><h4>Assistant téléphonique IA</h4><p>Répond aux appels entrants quand tu ne peux pas décrocher.</p></div>
+      <div class="ocard" id="o2" style="transform:rotateY(120deg) translateZ(430px)"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div><h4>Automatisation métier</h4><p>Conçue selon ton processus et tes outils.</p></div>
+      <div class="ocard" id="o3" style="transform:rotateY(240deg) translateZ(430px)"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg></div><h4>Agent IA sur mesure</h4><p>Adapté à un besoin métier défini ensemble.</p></div>
+    </div>
+  </div>
+
+  <!-- ============ B10 : panneau dégradé, sur devis (18 - 20 s) ============ -->
+  <div id="s10" class="clip layer" data-start="17.95" data-duration="2.1" data-track-index="11">
+    <div id="pbg"></div>
+    <div class="glossring" id="gr1" style="left:-280px;top:-220px;width:900px;height:900px"></div>
+    <div class="glossring" id="gr2" style="left:520px;top:1160px;width:900px;height:900px"></div>
+    <div class="headline" style="top:700px">
+      <div class="word big" id="h10a" style="font-size:210px;color:#fff;text-shadow:0 20px 60px #0a143044">Sur devis</div><br/>
+      <div class="word" id="h10b" style="font:600 70px/1.2 var(--font-d);color:#0a1430;margin-top:20px">sans durée minimale</div>
+    </div>
+  </div>
+
+  <!-- ============ B11 : appel découverte (20 - 22 s) ============ -->
+  <div id="s11" class="clip layer" data-start="19.95" data-duration="2.3" data-track-index="12">
+    <div class="headline" style="top:200px">
+      <div class="word small" id="h11a">Appel</div><br/>
+      <div class="word big hl" id="h11b" style="font-size:170px">découverte</div>
+    </div>
+    <div class="headline" style="top:620px"><div class="word" id="h11c" style="font:600 38px/1 var(--font-d);letter-spacing:.16em;color:var(--mist)">GRATUIT · SANS ENGAGEMENT · 30 MIN</div></div>
+    <img id="owl2" src="assets/hakily-owl.webp" class="abs" style="left:540px;top:1120px;width:560px" />
+    <div id="btn"><div id="shine"></div>Réserver mon appel<div class="ar"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3366ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+    <div class="headline" style="top:1380px"><div class="word" id="url11" style="font:700 64px/1 var(--font-d);color:var(--ink)">hakily.fr</div></div>
+  </div>
+
+  <!-- ============ B12 : et les jeunes ? (22 - 24 s) ============ -->
+  <div id="s12" class="clip layer" data-start="22.1" data-duration="1.9" data-track-index="13">
+    <div class="headline" style="top:800px">
+      <div class="word small" id="h12a" style="font-size:90px;color:#0a1430">Et les</div><br/>
+      <div class="word big" id="h12b" style="font-size:200px;background:linear-gradient(95deg,#4F46E5,#7C3AED 50%,#EC4899);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .06em .08em">jeunes ?</div>
+    </div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas avant ============ -->
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="24" data-track-index="17" width="1080" height="1920"></canvas>
+
+  <!-- flash blanc + grain -->
+  <div id="fx" class="clip layer" data-start="0" data-duration="24" data-track-index="15" style="pointer-events:none">
+    <div id="flash"></div>
+    <svg id="grain" width="1160" height="2000"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const IN = (id,t,o={}) => tl.fromTo(id,{y:60,opacity:0,filter:"blur(14px)"},Object.assign({y:0,opacity:1,filter:"blur(0px)",duration:.36,ease:"power3.out"},o),t);
+const POP = (id,t,o={}) => tl.fromTo(id,{scale:1.8,opacity:0,filter:"blur(24px)"},Object.assign({scale:1,opacity:1,filter:"blur(0px)",duration:.4,ease:"back.out(2)"},o),t);
+const OUT = (ids,t,o={}) => tl.to(ids,Object.assign({y:-220,opacity:0,filter:"blur(18px)",duration:.26,ease:"power3.in",stagger:.03},o),t);
+gsap.set(["#owl","#owl2","#btn"],{xPercent:-50,yPercent:-50});
+gsap.set(".chip",{opacity:0});
+
+/* ---------- fond vivant ---------- */
+tl.to("#b1",{x:300,y:260,scale:1.15,duration:24,ease:"sine.inOut"},0);
+tl.to("#b2",{x:-320,y:200,scale:.9,duration:24,ease:"sine.inOut"},0);
+tl.to("#b3",{x:280,y:-300,duration:24,ease:"sine.inOut"},0);
+tl.fromTo("#grid",{x:0,y:0},{x:96,y:192,duration:24,ease:"none"},0);
+tl.fromTo("#dots",{backgroundPosition:"0px 0px"},{backgroundPosition:"0px -220px",duration:24,ease:"none"},0);
+tl.to("#grain",{x:-40,y:-40,duration:24,ease:"steps(288)"},0);
+
+/* ---------- B1 : le logo (raccord avec la fin de la partie Axya) puis « Décroché. Toujours. » ---------- */
+tl.fromTo("#logo1",{scale:1},{scale:1.06,duration:.35,ease:"sine.out"},0);
+tl.to("#logo1",{y:-700,scale:.55,duration:.4,ease:"power3.inOut"},.35);
+tl.to("#logo1",{opacity:0,filter:"blur(10px)",duration:.2},.62);
+tl.fromTo("#k1",{y:-40,opacity:0},{y:0,opacity:1,duration:.3,ease:"power2.out"},.62);
+IN("#h1a",.5,{y:0,duration:.3});
+tl.fromTo("#h1a",{y:80},{y:0,duration:.3,ease:"power3.out"},.5);
+POP("#h1b",.98,{duration:.38});
+tl.to(["#h1a","#h1b"],{scale:1.05,duration:.8,ease:"sine.inOut"},1.1);
+OUT(["#k1","#h1a","#h1b"],1.78);
+
+/* ---------- téléphone : arrive en pivotant (2 - 4 s), sonne, appel manqué ---------- */
+tl.fromTo("#phone",{y:900,rotationX:40,rotationY:-30,rotationZ:12,scale:.8,opacity:1,filter:"blur(0px)"},{y:0,rotationX:8,rotationY:-14,rotationZ:-3,scale:1,duration:.55,ease:"back.out(1.3)"},1.92);
+// vibration de la sonnerie
+tl.to("#phone",{rotationZ:3,x:10,duration:.05,yoyo:true,repeat:11,ease:"none"},2.45);
+tl.fromTo("#ring1",{opacity:1},{opacity:.35,duration:.25,yoyo:true,repeat:3},2.4);
+tl.fromTo("#av1",{scale:1},{scale:1.08,duration:.2,yoyo:true,repeat:5,ease:"sine.inOut"},2.4);
+tl.fromTo("#missed",{y:-80,opacity:0,scale:.9},{y:0,opacity:1,scale:1,duration:.35,ease:"back.out(2)"},3.1);
+IN("#h2a",2.05);
+POP("#h2b",2.25,{duration:.4});
+tl.to("#h2b",{x:-12,duration:.05,yoyo:true,repeat:5,ease:"none"},3.15);
+OUT(["#h2a","#h2b"],3.78);
+// le téléphone pivote sur la tranche et s'efface : place à la chouette
+tl.to("#phone",{rotationY:-95,scale:.6,x:-300,opacity:0,filter:"blur(10px)",duration:.35,ease:"power3.in"},3.72);
+
+/* ---------- B3 : Voici Hakily (4 - 6 s) ---------- */
+tl.fromTo("#owl",{scale:.2,opacity:0,rotation:-14,y:120},{scale:1,opacity:1,rotation:0,y:0,duration:.55,ease:"back.out(2)"},4.0);
+tl.to("#owl",{y:-22,rotation:2,duration:.38,yoyo:true,repeat:3,ease:"sine.inOut"},4.55);
+IN("#h3a",4.05);
+POP("#h3b",4.25);
+tl.fromTo("#h3c",{y:60,opacity:0,scale:.6},{y:0,opacity:1,scale:1,duration:.36,ease:"back.out(2.5)"},4.75);
+tl.to("#h3c",{scale:1.05,duration:.18,yoyo:true,repeat:1,ease:"sine.inOut"},5.2);
+tl.to("#owl",{scale:.3,opacity:0,y:200,filter:"blur(10px)",duration:.3,ease:"power3.in"},5.72);
+OUT(["#h3a","#h3b","#h3c"],5.72);
+
+/* ---------- B4 : Hakily décroche (6 - 8 s) : le téléphone revient de l'autre côté ---------- */
+tl.set("#ps1",{opacity:0},5.9); tl.set("#ps2",{opacity:1},5.9);
+tl.fromTo("#phone",{x:320,rotationY:80,rotationX:10,rotationZ:0,scale:.7,opacity:0,filter:"blur(10px)"},{x:0,rotationY:12,rotationX:6,rotationZ:2,scale:1,opacity:1,filter:"blur(0px)",duration:.5,ease:"power3.out",immediateRender:false},5.92);
+tl.to("#phone",{rotationY:-10,rotationZ:-2,duration:3.6,ease:"sine.inOut"},6.42);
+tl.fromTo("#accept",{scale:1},{scale:1.15,duration:.18,yoyo:true,repeat:3,ease:"sine.inOut"},6.2);
+tl.to("#accept",{x:-130,duration:.2,ease:"power2.in"},6.88);
+tl.to("#decline",{opacity:0,scale:.5,duration:.15},6.88);
+tl.to("#accept",{opacity:0,scale:1.6,duration:.2},7.06);
+tl.fromTo("#eq b",{scaleY:.4},{scaleY:2.2,duration:.12,yoyo:true,repeat:7,stagger:{each:.05,from:"center"},ease:"sine.inOut"},6.95);
+IN("#h4a",6.0);
+POP("#h4b",6.2);
+OUT(["#h4a","#h4b"],7.78);
+
+/* ---------- B5 : Hakily qualifie (8 - 10 s) : la conversation du site ---------- */
+tl.to("#ps2",{opacity:0,y:-60,duration:.2},7.9); tl.fromTo("#ps3",{opacity:0,y:60},{opacity:1,y:0,duration:.25},7.95);
+tl.fromTo("#bu1",{opacity:0,y:40,scale:.8,transformOrigin:"0% 100%"},{opacity:1,y:0,scale:1,duration:.32,ease:"back.out(2)"},8.25);
+tl.fromTo("#bu2",{opacity:0,y:40,scale:.8,transformOrigin:"100% 100%"},{opacity:1,y:0,scale:1,duration:.32,ease:"back.out(2)"},9.05);
+tl.fromTo("#bu3",{opacity:0,y:30},{opacity:1,y:0,duration:.25},9.5);
+IN("#h5a",8.0);
+POP("#h5b",8.2);
+OUT(["#h5a","#h5b"],9.74);
+// la caméra plonge dans l'écran
+tl.to("#phone",{scale:2.6,y:-200,rotationY:0,rotationX:0,rotationZ:0,opacity:0,filter:"blur(12px)",duration:.42,ease:"power3.in"},9.68);
+
+/* ---------- B6 : SMS récap (10 - 12 s) ---------- */
+tl.fromTo("#sms",{scale:.3,opacity:0,y:-200,rotationX:60,filter:"blur(16px)"},{scale:1,opacity:1,y:0,rotationX:0,filter:"blur(0px)",duration:.5,ease:"back.out(1.6)"},10.0);
+tl.to("#sms",{y:-16,rotation:-1,duration:.5,yoyo:true,repeat:2,ease:"sine.inOut"},10.5);
+["#c1","#c2","#c3"].forEach((c,i)=>{ tl.fromTo(c,{opacity:0,scale:0,y:-120},{opacity:1,scale:1,y:0,duration:.4,ease:"back.out(2.6)"},10.45+i*.22);
+  tl.to(c,{y:-14,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},11.0+i*.12); });
+IN("#h6a",10.05);
+POP("#h6b",10.22);
+OUT(["#h6a","#h6b","#c1","#c2","#c3"],11.76);
+tl.to("#sms",{y:-1100,scale:.5,rotation:-8,filter:"blur(12px)",duration:.34,ease:"power3.in"},11.76);
+
+/* ---------- B7 : urgence transférée selon tes règles (12 - 14 s) ---------- */
+tl.fromTo("#urg",{y:900,scale:.6,rotation:6,filter:"blur(14px)"},{y:0,scale:1,rotation:0,filter:"blur(0px)",duration:.5,ease:"back.out(1.6)"},12.0);
+tl.fromTo("#urgic",{rotation:0},{rotation:14,duration:.06,yoyo:true,repeat:9,ease:"none"},12.45);
+tl.to("#urgic",{background:"linear-gradient(145deg,#e5484d,#d93a3f)",duration:.15},12.45);
+tl.to("#urgic",{background:"linear-gradient(95deg,#3366ff,#1597f0 60%,#14c8e6)",duration:.25},13.05);
+tl.to("#urg",{x:-14,duration:.4,yoyo:true,repeat:1,ease:"sine.inOut"},12.9);
+IN("#h7a",12.05);
+POP("#h7b",12.25);
+tl.to("#urg",{x:1300,rotationY:-30,filter:"blur(14px)",duration:.34,ease:"power3.in"},13.72);
+OUT(["#h7a","#h7b"],13.74);
+
+/* ---------- B8 : 4 étapes (14 - 16 s), une par temps ---------- */
+tl.fromTo("#k8",{y:-60,opacity:0,scale:.7},{y:0,opacity:1,scale:1,duration:.32,ease:"back.out(2.5)"},14.02);
+[[1,14.05,14.5],[2,14.55,15.0],[3,15.05,15.5],[4,15.55,16.0]].forEach(([i,a,b])=>{
+  tl.fromTo("#w"+i,{y:90,opacity:0,filter:"blur(16px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out"},a);
+  if(i<4) tl.to("#w"+i,{y:-90,opacity:0,filter:"blur(16px)",duration:.14,ease:"power3.in"},b-.1);
+  tl.fromTo("#g"+i,{opacity:0,scale:.8,x:i%2?-60:60},{opacity:1,scale:1,x:0,duration:.3,ease:"power2.out"},a);
+  if(i<4) tl.to("#g"+i,{opacity:0,scale:1.15,duration:.14,ease:"power2.in"},b-.1);
+  tl.to("#pg"+i,{scaleX:1,duration:.35,ease:"power2.out"},a+.04);
+});
+OUT(["#k8","#w4","#g4","#prog"],15.8,{y:-420,duration:.24});
+
+/* ---------- B9 : 3 offres en carrousel 3D (16 - 18 s) ---------- */
+tl.fromTo("#car",{rotationY:-200,scale:.4,opacity:0,y:300},{rotationY:0,scale:1,opacity:1,y:0,duration:.6,ease:"power3.out"},16.0);
+tl.to("#car",{rotationY:-120,duration:.45,ease:"back.inOut(1.4)"},16.75);
+tl.to("#car",{rotationY:-240,duration:.45,ease:"back.inOut(1.4)"},17.25);
+tl.to("#car",{rotationY:-480,scale:.6,opacity:0,filter:"blur(14px)",duration:.3,ease:"power3.in"},17.75);
+IN("#h9a",16.05);
+POP("#h9b",16.25);
+OUT(["#h9a","#h9b"],17.76);
+
+/* ---------- B10 : panneau dégradé « Sur devis, sans durée minimale » (18 - 20 s) ---------- */
+tl.fromTo("#s10",{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(80% at 50% 50%)",duration:.4,ease:"power3.out"},17.95);
+tl.fromTo("#gr1",{scale:.6,opacity:0},{scale:1.1,opacity:1,duration:2,ease:"sine.out"},18.0);
+tl.fromTo("#gr2",{scale:.6,opacity:0},{scale:1.15,opacity:1,duration:2,ease:"sine.out"},18.1);
+POP("#h10a",18.15,{duration:.42});
+IN("#h10b",18.5);
+tl.to("#h10a",{scale:1.06,duration:.9,ease:"sine.inOut"},18.6);
+tl.fromTo("#s10",{clipPath:"inset(0% 0% 0% 0%)"},{clipPath:"inset(0% 0% 100% 0%)",duration:.32,ease:"power3.in",immediateRender:false},19.72);
+
+/* ---------- B11 : appel découverte (20 - 22 s) ---------- */
+IN("#h11a",20.05);
+POP("#h11b",20.22);
+tl.fromTo("#h11c",{opacity:0,letterSpacing:"0.5em"},{opacity:1,letterSpacing:"0.16em",duration:.5,ease:"power2.out"},20.45);
+tl.fromTo("#owl2",{y:500,scale:.6,opacity:0},{y:-60,scale:1,opacity:1,duration:.5,ease:"back.out(1.6)"},20.1);
+tl.to("#owl2",{y:-80,rotation:-3,duration:.35,yoyo:true,repeat:3,ease:"sine.inOut"},20.6);
+tl.fromTo("#btn",{scale:0,opacity:0,y:420},{scale:1,opacity:1,y:420,duration:.45,ease:"back.out(2.2)"},20.55);
+tl.fromTo("#shine",{x:0},{x:1100,duration:.6,ease:"power2.inOut"},21.0);
+tl.to("#btn",{scale:1.04,duration:.24,yoyo:true,repeat:1,ease:"sine.inOut"},21.1);
+tl.fromTo("#url11",{y:30,opacity:0,filter:"blur(8px)"},{y:440,opacity:1,filter:"blur(0px)",duration:.35,ease:"power2.out"},20.75);
+tl.set("#url11",{y:440},20.74);
+OUT(["#h11a","#h11b","#h11c"],21.9);
+tl.to(["#owl2","#btn","#url11"],{y:"+=900",opacity:0,filter:"blur(10px)",duration:.3,ease:"power3.in",stagger:.03},21.92);
+
+/* ---------- B12 : « Et les jeunes ? » puis tunnel vers CléAvenir (22 - 24 s) ---------- */
+IN("#h12a",22.15);
+POP("#h12b",22.35);
+tl.to(["#h12a","#h12b"],{scale:1.08,duration:.9,ease:"sine.inOut"},22.6);
+tl.to(["#h12a","#h12b"],{scale:.1,opacity:0,filter:"blur(18px)",duration:.3,ease:"power3.in",stagger:.03},23.4);
+tl.to("#flash",{opacity:1,duration:.22,ease:"power2.in"},23.78);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+<script src="assets/scene3d.js"></script>
+</body>
+</html>
