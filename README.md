@@ -21,6 +21,7 @@ Ce dépôt contient les compositions HyperFrames organisées par projet.
 | Projet | Durée | Scènes | Description |
 |--------|-------|--------|-------------|
 | [cleavenir-launch](./cleavenir-launch/) | 100s | 16 | Vidéo de lancement CléAvenir — orientation IA |
+| [axya-pub-9x16](./axya-pub-9x16/) | 18s | 9 | Pub motion design 9:16 Axya Group, 3D three.js |
 
 ## Rendu local
 
