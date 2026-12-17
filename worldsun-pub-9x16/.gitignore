@@ -1,0 +1,9 @@
+node_modules/
+renders/
+out/
+.hyperframes/
+# Visuels de worldsun.fr (logo, macarons, photos clients) : propriété de WorldSun, dépôt public -> non versionnés.
+# Les récupérer depuis le site (voir STORYBOARD.md) et les poser dans assets/ avec ces noms.
+assets/*.webp
+assets/real-*.jpg
+assets/hero-champ.jpg

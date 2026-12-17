@@ -25,6 +25,7 @@ Ce dépôt contient les compositions HyperFrames organisées par projet.
 | [hakily-promo](./hakily-promo/) | 10s | 4 | Starter pub 9:16 aux couleurs Hakily (blocs du registre : headline-slam, count-up, cta-lockup, tiktok-follow) |
 | [axya-pub-9x16](./axya-pub-9x16/) | 18s | 9 | Pub motion design 9:16 Axya Group, 3D three.js |
 | [trio-pub-9x16](./trio-pub-9x16/) | 60s | 4 parties, 30 temps forts | Vidéo 9:16 des 3 sites (Axya Group, Hakily, CléAvenir), 3D three.js, musique Pixabay « Energetic Upbeat » (non versionnée) + variante musique originale |
+| [worldsun-pub-9x16](./worldsun-pub-9x16/) | 27,5s | 8 | Pub motion design 9:16 WorldSun (énergie solaire) : soleil, panneau et boîtier MyLight en 3D three.js, photos réelles du site, voix off locale Piper + musique originale |
 
 ## Rendu local
 

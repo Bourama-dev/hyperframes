@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="fr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Poppins:wght@400;500;600;700&display=block" rel="stylesheet" />
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/vendor/three-bundle.js"></script>
+<style>
+/* ===== Charte WorldSun (relevée sur worldsun.fr le 17/12/2026) =====
+   vert du site #497E1F (boutons pilule), vert sauge #6C8B6F, texte #333, polices Montserrat (titres) + Poppins (texte).
+   Logo : globe bleu #00A0D0 / vert #70B020, mot « worldsun » orange-or #F0A010, contour bleu nuit #003050.
+   Macarons : vert anis #90C010, crème #F0F0D0, orange. Hero : ciel bleu + champ de blé. */
+:root{
+  --green:#497e1f; --green-2:#5f9a22; --leaf:#70b020; --lime:#90c010; --sage:#6c8b6f;
+  --gold:#f5a31a; --gold-2:#ffc93c; --orange:#f08c10; --globe:#00a0d0; --teal:#003050; --ink:#14283a;
+  --cream:#fff7e8; --cream-2:#fdecc8; --night:#0b1d38;
+  --font:"Montserrat",system-ui,sans-serif; --font-body:"Poppins",sans-serif;
+  --grad-sun:linear-gradient(95deg,#f08c10 0%,#f5a31a 40%,#ffc93c 100%);
+  --grad-leaf:linear-gradient(95deg,#497e1f 0%,#70b020 60%,#90c010 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:var(--font);color:var(--ink)}
+.layer{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.word{display:inline-block;will-change:transform,filter,opacity}
+.headline{position:absolute;left:0;width:1080px;text-align:center}
+.small{font-family:var(--font);font-weight:600;font-size:76px;letter-spacing:-1px;color:var(--teal)}
+.big{font-family:var(--font);font-weight:900;font-size:160px;letter-spacing:-.04em;line-height:1}
+.sun-t{background:var(--grad-sun);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .05em}
+.leaf-t{background:var(--grad-leaf);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .05em}
+.white{color:#fff}
+.shadow{text-shadow:0 10px 40px rgba(0,48,80,.35)}
+.pill{display:inline-flex;align-items:center;gap:16px;padding:18px 34px;border-radius:999px;font:700 34px/1 var(--font);letter-spacing:.08em;text-transform:uppercase}
+canvas.layer{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#grain{position:absolute;inset:-40px;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+
+/* ---------- fonds ---------- */
+#skyDay{background:linear-gradient(180deg,#1662c4 0%,#2f86dc 38%,#7dbbea 70%,#c9e0e6 100%)}
+#skyDawn{background:linear-gradient(180deg,#5aa6e6 0%,#a9d0ee 35%,#ffe3a6 72%,#ffc96b 100%)}
+#skyNight{background:linear-gradient(180deg,#050f24 0%,#0b1d38 45%,#16345c 100%);opacity:0}
+#champ{position:absolute;left:-600px;top:1530px;width:2900px;height:390px;background:url(assets/hero-champ.jpg) center/cover;
+  -webkit-mask-image:linear-gradient(180deg,#0000 0%,#000 16%);mask-image:linear-gradient(180deg,#0000 0%,#000 16%)}
+.cloud{position:absolute;border-radius:50%;background:#fff;filter:blur(38px);opacity:.55}
+.star{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px #fff8}
+#moon{position:absolute;left:800px;top:220px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffdf0,#f3e7b8);box-shadow:0 0 70px 20px #fff4c655;opacity:0}
+#moon i{position:absolute;left:46px;top:-18px;width:150px;height:150px;border-radius:50%;background:#0b1d38}
+#cream{background:radial-gradient(120% 70% at 50% 40%,#fffaf0 0%,#fff3dc 60%,#fde6bd 100%)}
+#rays{position:absolute;left:-460px;top:-40px;width:2000px;height:2000px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#f5a31a1c 0deg 7deg,#f5a31a00 7deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,#000 30%,#0000 70%);mask-image:radial-gradient(circle,#000 0%,#000 30%,#0000 70%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#greenBg{background:radial-gradient(90% 60% at 50% 35%,#7cb52a 0%,#5f9a22 45%,#497e1f 100%)}
+#greenBg .ring{position:absolute;border-radius:50%;border:3px solid #ffffff2a}
+
+/* ---------- S3 : carrousel des réalisations ---------- */
+#carStage{position:absolute;left:0;top:520px;width:1080px;height:760px;perspective:1700px;perspective-origin:50% 40%}
+#car{position:absolute;left:540px;top:380px;width:0;height:0;transform-style:preserve-3d}
+.ph{position:absolute;left:-200px;top:-266px;width:400px;height:533px;border-radius:34px;overflow:hidden;backface-visibility:hidden;
+  box-shadow:0 30px 60px -24px #6b4a1088;border:6px solid #fff;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+#k3{position:absolute;left:540px;top:330px;background:#fff;color:var(--green);box-shadow:0 14px 40px -14px #497e1f66;border:3px solid #497e1f22}
+#k3 i{width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+#w3wrap{position:absolute;left:0;top:1400px;width:1080px;height:200px;text-align:center}
+.w3{position:absolute;left:0;width:1080px;top:0;opacity:0}
+#cle{position:absolute;left:0;top:1380px;width:1080px;text-align:center;opacity:0}
+#cle .check{display:inline-flex;width:120px;height:120px;border-radius:50%;background:var(--green);align-items:center;justify-content:center;vertical-align:middle;margin-right:26px;box-shadow:0 18px 40px -14px #497e1faa}
+
+/* ---------- S4 : batterie virtuelle MyLight ---------- */
+#house{position:absolute;left:770px;top:1060px;width:250px;height:230px;opacity:0}
+#t4a{top:1360px}#t4b{top:1450px}
+#kwh{position:absolute;left:540px;top:1640px;display:flex;align-items:center;gap:22px;padding:22px 34px;border-radius:999px;background:#ffffffee;color:var(--teal);
+  font:800 42px/1 var(--font);white-space:nowrap;box-shadow:0 20px 50px -16px #00305066;opacity:0}
+#kwh b{color:var(--green)} #kwh .eq{width:58px;height:58px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px}
+
+/* ---------- S5 : solutions ---------- */
+#s5stage{position:absolute;inset:0;perspective:1800px}
+.sol{position:absolute;left:540px;top:820px;width:640px;transform-style:preserve-3d}
+.sol img{width:100%;display:block;filter:drop-shadow(0 40px 50px #6b4a1066)}
+.sol .num{position:absolute;left:-10px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--gold);color:#fff;font:900 52px/120px var(--font);text-align:center;box-shadow:0 16px 34px -10px #f08c10aa}
+.lab5{position:absolute;left:0;width:1080px;top:1300px;text-align:center;opacity:0}
+
+/* ---------- S6 : confiance ---------- */
+.badge{position:absolute;left:540px;top:860px;width:600px;transform-style:preserve-3d}
+#bSav{width:560px}
+#gchip{position:absolute;left:540px;top:1450px;display:flex;align-items:center;gap:22px;padding:18px 34px;border-radius:999px;background:#fff;box-shadow:0 20px 50px -16px #0005;opacity:0;white-space:nowrap}
+#gchip img{height:86px}
+#gchip span{font:800 40px/1 var(--font);color:var(--teal)}
+#carte{position:absolute;left:540px;top:960px;width:760px}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--gold);border:6px solid #fff;box-shadow:0 0 0 0 #f5a31a88}
+.lab6{position:absolute;left:0;width:1080px;text-align:center;opacity:0}
+
+/* ---------- S8 : plan de fin ---------- */
+#logo8{position:absolute;left:540px;top:600px;width:560px}
+#tag8{position:absolute;left:0;width:1080px;top:960px;text-align:center;font:900 64px/1.05 var(--font);letter-spacing:.04em;color:#fff;text-transform:uppercase;text-shadow:0 6px 24px #00305099}
+#q8{position:absolute;left:0;width:1080px;top:1120px;text-align:center;font:600 46px/1.2 var(--font-body);color:#fff;text-shadow:0 4px 18px #00305088}
+#btn{position:absolute;left:540px;top:1280px;height:124px;padding:0 26px 0 60px;border-radius:999px;background:var(--green);display:flex;align-items:center;gap:36px;color:#fff;
+  font:800 52px/1 var(--font);white-space:nowrap;overflow:hidden;box-shadow:0 26px 60px -18px #1d3b07cc}
+#btn .ar{width:84px;height:84px;border-radius:50%;background:#ffffff;display:flex;align-items:center;justify-content:center}
+#shine{position:absolute;top:-20px;left:-200px;width:120px;height:170px;background:linear-gradient(90deg,#fff0,#ffffffaa,#fff0);transform:skewX(-20deg)}
+#url8{position:absolute;left:0;width:1080px;top:1430px;text-align:center;font:800 60px/1 var(--font);color:#fff;letter-spacing:.01em;text-shadow:0 4px 18px #00305088}
+#conseil{position:absolute;left:-60px;top:1920px;width:470px}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="27.5" data-width="1080" data-height="1920">
+
+  <!-- ============ AUDIO : musique originale + voix off locale (mixées par assemble.sh) + bruitages ============ -->
+  <audio id="a-w1" class="clip" data-start="1.95" data-duration="0.6" data-track-index="21" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-sc" class="clip" data-start="3.4" data-duration="0.94" data-track-index="22" data-volume="0.35" src="assets/sfx-scan.mp3"></audio>
+  <audio id="a-s1" class="clip" data-start="4.35" data-duration="0.5" data-track-index="23" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-w2" class="clip" data-start="5.65" data-duration="0.6" data-track-index="24" data-volume="0.5" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-c1" class="clip" data-start="6.12" data-duration="0.13" data-track-index="25" data-volume="0.45" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-c2" class="clip" data-start="6.75" data-duration="0.13" data-track-index="26" data-volume="0.45" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-c3" class="clip" data-start="7.35" data-duration="0.13" data-track-index="27" data-volume="0.45" src="assets/sfx-click.mp3"></audio>
+  <audio id="a-t1" class="clip" data-start="7.9" data-duration="0.6" data-track-index="28" data-volume="0.4" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a-w3" class="clip" data-start="8.7" data-duration="0.6" data-track-index="29" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-b1" class="clip" data-start="9.1" data-duration="0.6" data-track-index="30" data-volume="0.45" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-t2" class="clip" data-start="11.0" data-duration="0.6" data-track-index="31" data-volume="0.35" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a-w4" class="clip" data-start="12.45" data-duration="0.6" data-track-index="32" data-volume="0.4" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-w5" class="clip" data-start="14.2" data-duration="0.6" data-track-index="33" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-b2" class="clip" data-start="15.45" data-duration="0.6" data-track-index="34" data-volume="0.4" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-b3" class="clip" data-start="16.35" data-duration="0.6" data-track-index="35" data-volume="0.4" src="assets/sfx-bubble.mp3"></audio>
+  <audio id="a-w6" class="clip" data-start="17.3" data-duration="0.6" data-track-index="36" data-volume="0.45" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-s2" class="clip" data-start="17.8" data-duration="0.5" data-track-index="37" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-s3" class="clip" data-start="19.0" data-duration="0.5" data-track-index="38" data-volume="0.5" src="assets/sfx-snap.mp3"></audio>
+  <audio id="a-t3" class="clip" data-start="20.3" data-duration="0.6" data-track-index="39" data-volume="0.4" src="assets/sfx-ting.mp3"></audio>
+  <audio id="a-w7" class="clip" data-start="22.6" data-duration="0.6" data-track-index="40" data-volume="0.4" src="assets/sfx-whoosh.mp3"></audio>
+  <audio id="a-ok" class="clip" data-start="23.05" data-duration="1.7" data-track-index="41" data-volume="0.5" src="assets/sfx-success.mp3"></audio>
+
+  <!-- ============ FONDS ============ -->
+  <div id="bg" class="clip layer" data-start="0" data-duration="27.5" data-track-index="0">
+    <div id="skyDay" class="layer"></div>
+    <div id="skyDawn" class="layer"></div>
+    <div id="skyNight" class="layer">
+      <div class="star" style="left:90px;top:180px"></div><div class="star" style="left:300px;top:110px"></div><div class="star" style="left:470px;top:260px"></div>
+      <div class="star" style="left:640px;top:140px"></div><div class="star" style="left:180px;top:520px"></div><div class="star" style="left:980px;top:520px"></div>
+      <div class="star" style="left:720px;top:430px"></div><div class="star" style="left:380px;top:640px"></div><div class="star" style="left:60px;top:880px"></div>
+      <div class="star" style="left:1010px;top:760px"></div><div class="star" style="left:560px;top:90px"></div><div class="star" style="left:250px;top:330px"></div>
+      <div id="moon"><i></i></div>
+    </div>
+    <div class="cloud" id="cl1" style="left:-120px;top:420px;width:520px;height:150px"></div>
+    <div class="cloud" id="cl2" style="left:640px;top:250px;width:600px;height:170px"></div>
+    <div class="cloud" id="cl3" style="left:300px;top:1180px;width:640px;height:150px;opacity:.35"></div>
+    <div id="champ"></div>
+  </div>
+
+  <!-- fond crème (S3, S5, S7) -->
+  <div id="cream" class="clip layer" data-start="5.9" data-duration="17.2" data-track-index="1">
+    <div id="rays"></div>
+    <div class="blob" id="cb1" style="left:-300px;top:1100px;width:900px;height:900px;background:radial-gradient(circle,#90c01055 0%,#90c01000 70%)"></div>
+    <div class="blob" id="cb2" style="left:520px;top:-200px;width:900px;height:900px;background:radial-gradient(circle,#ffc93c66 0%,#ffc93c00 70%)"></div>
+  </div>
+
+  <!-- fond vert du site (S6) -->
+  <div id="greenBg" class="clip layer" data-start="17.2" data-duration="4.4" data-track-index="2">
+    <div class="ring" id="gr1" style="left:90px;top:410px;width:900px;height:900px"></div>
+    <div class="ring" id="gr2" style="left:-110px;top:210px;width:1300px;height:1300px;border-style:dashed"></div>
+  </div>
+
+  <!-- ============ 3D three.js : canevas arrière ============ -->
+  <canvas id="c3b" class="clip layer" data-start="0" data-duration="27.5" data-track-index="16" width="1080" height="1920"></canvas>
+
+  <!-- ============ S1 : lever de soleil, « La nature notre énergie » ============ -->
+  <div id="s1" class="clip layer" data-start="0" data-duration="2.3" data-track-index="3">
+    <div id="h1" class="headline" style="top:1130px">
+      <div class="word small" id="h1a" style="font-size:84px;color:#003050;text-shadow:0 6px 30px #ffffffaa">La nature</div><br/>
+      <div class="word big leaf-t" id="h1b" style="font-size:146px;filter:drop-shadow(0 10px 30px #fff8)">notre énergie</div>
+    </div>
+  </div>
+
+  <!-- ============ S2 : chaque rayon devient énergie ============ -->
+  <div id="s2" class="clip layer" data-start="2.15" data-duration="3.9" data-track-index="4">
+    <div class="headline" style="top:1420px">
+      <div class="word small white shadow" id="h2a" style="font-size:80px">Chaque</div><br/>
+      <div class="word big white shadow" id="h2b" style="font-size:150px">rayon</div>
+    </div>
+    <div class="headline" style="top:1420px">
+      <div class="word small white shadow" id="h2c" style="font-size:80px">devient</div><br/>
+      <div class="word big sun-t" id="h2d" style="font-size:160px;filter:drop-shadow(0 12px 30px #0030504d)">énergie</div>
+    </div>
+  </div>
+
+  <!-- ============ S3 : réalisations, clé en main ============ -->
+  <div id="s3" class="clip layer" data-start="5.95" data-duration="3.1" data-track-index="5">
+    <div id="k3" class="pill"><i></i>Nos réalisations</div>
+    <div id="carStage"><div id="car">
+      <div class="ph"><img src="assets/real-1.jpg"/></div><div class="ph"><img src="assets/real-2.jpg"/></div>
+      <div class="ph"><img src="assets/real-3.jpg"/></div><div class="ph"><img src="assets/real-4.jpg"/></div>
+      <div class="ph"><img src="assets/real-5.jpg"/></div><div class="ph"><img src="assets/real-6.jpg"/></div>
+      <div class="ph"><img src="assets/real-7.jpg"/></div><div class="ph"><img src="assets/real-8.jpg"/></div>
+    </div></div>
+    <div id="w3wrap">
+      <div class="w3 big leaf-t" id="w3a" style="font-size:150px">Étude</div>
+      <div class="w3 big leaf-t" id="w3b" style="font-size:132px">Installation</div>
+      <div class="w3 big leaf-t" id="w3c" style="font-size:150px">Suivi</div>
+    </div>
+    <div id="cle"><span class="check"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path id="ck" d="M4.5 12.5l5 5 10-11"/></svg></span><span class="big leaf-t" style="font-size:128px;vertical-align:middle">Clé en main</span></div>
+  </div>
+
+  <!-- ============ S4 : batterie virtuelle MyLight (jour -> nuit) ============ -->
+  <div id="s4" class="clip layer" data-start="8.95" data-duration="5.55" data-track-index="6">
+    <svg id="house" viewBox="0 0 250 230"><path d="M20 110 L125 22 L230 110" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="45" y="100" width="160" height="120" rx="10" fill="#fff"/><rect id="win1" x="70" y="125" width="44" height="40" rx="6" fill="#2a3f5c"/><rect id="win2" x="136" y="125" width="44" height="40" rx="6" fill="#2a3f5c"/>
+      <rect x="104" y="170" width="42" height="50" rx="6" fill="#c9d6e6"/></svg>
+    <div class="headline" id="t4a"><div class="word small white shadow" id="h4a" style="font-size:70px">Batterie virtuelle</div></div>
+    <div class="headline" id="t4b"><div class="word big white shadow" id="h4b" style="font-size:170px">MyLight</div></div>
+    <div id="kwh">1 kWh <b>stocké</b><span class="eq">=</span>1 kWh <b>rendu</b></div>
+    <div class="headline" style="top:1380px"><div class="word small white shadow" id="h4c" style="font-size:80px">la nuit</div></div>
+    <div class="headline" style="top:1475px"><div class="word big sun-t" id="h4d" style="font-size:150px">ou l'hiver</div></div>
+  </div>
+
+  <!-- ============ S5 : nos solutions ============ -->
+  <div id="s5" class="clip layer" data-start="14.35" data-duration="3.3" data-track-index="7">
+    <div class="pill abs" id="k5" style="left:540px;top:330px;background:var(--green);color:#fff">Nos solutions</div>
+    <div id="s5stage">
+      <div class="sol" id="so1"><img src="assets/sol-technicien.webp"/><div class="num">1</div></div>
+      <div class="sol" id="so2"><img src="assets/sol-hangar.webp"/><div class="num">2</div></div>
+      <div class="sol" id="so3"><img src="assets/sol-tuiles.webp"/><div class="num">3</div></div>
+    </div>
+    <div class="lab5" id="l51"><div class="small" style="font-size:72px">Panneaux</div><div class="big leaf-t" style="font-size:140px">solaires</div></div>
+    <div class="lab5" id="l52"><div class="small" style="font-size:72px">Hangars</div><div class="big leaf-t" style="font-size:140px">agricoles</div></div>
+    <div class="lab5" id="l53"><div class="small" style="font-size:72px">Tuiles</div><div class="big sun-t" style="font-size:140px">solaires</div></div>
+  </div>
+
+  <!-- ============ S6 : garanties, SAV, partout en France ============ -->
+  <div id="s6" class="clip layer" data-start="17.55" data-duration="3.95" data-track-index="8">
+    <div class="pill abs" id="k6" style="left:540px;top:300px;background:#ffffff;color:var(--green)">Notre engagement</div>
+    <img class="badge" id="bGar" src="assets/badge-garantie.webp"/>
+    <img class="badge" id="bExp" src="assets/badge-experience.webp"/>
+    <img class="badge" id="bSav" src="assets/badge-sav.webp"/>
+    <div class="lab6" id="l61" style="top:1330px"><div class="small white" style="font-size:72px">Garantie</div><div class="big white" style="font-size:136px">décennale</div></div>
+    <div id="gchip"><img src="assets/google-4-8.webp"/><span>99 % de clients satisfaits</span></div>
+    <div id="carteW" style="position:absolute;left:0;top:0;width:1080px;height:1920px">
+      <img id="carte" src="assets/carte-france.webp"/>
+    </div>
+    <div class="lab6" id="l63" style="top:1440px"><div class="small white" style="font-size:72px">Partout</div><div class="big white" style="font-size:140px">en France</div></div>
+  </div>
+
+  <!-- ============ S7 : moment calme ============ -->
+  <div id="s7" class="clip layer" data-start="21.4" data-duration="1.5" data-track-index="9">
+    <svg class="abs" id="sun7" style="left:420px;top:560px;width:240px;height:240px" viewBox="0 0 240 240" fill="none" stroke="#f5a31a" stroke-width="10" stroke-linecap="round">
+      <circle id="sc7" cx="120" cy="120" r="46"/>
+      <g id="sr7"><path d="M120 22v26M120 192v26M22 120h26M192 120h26M51 51l18 18M171 171l18 18M51 189l18-18M171 69l18-18"/></g>
+    </svg>
+    <div class="headline" style="top:860px"><div class="word small" id="h7a" style="font-size:96px">Passez</div></div>
+    <div class="headline" style="top:975px"><div class="word big leaf-t" id="h7b" style="font-size:168px">au solaire.</div></div>
+  </div>
+
+  <!-- ============ S8 : plan de fin ============ -->
+  <div id="s8" class="clip layer" data-start="22.75" data-duration="4.75" data-track-index="10">
+    <img id="logo8" src="assets/logo-worldsun.webp"/>
+    <div id="tag8"><span class="word" id="tg1">La nature</span> <span class="word" id="tg2" style="color:#ffd34d">notre énergie</span></div>
+    <div id="q8">Un projet solaire en tête ?</div>
+    <div id="btn"><div id="shine"></div>Parlons-en !<div class="ar"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#497e1f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+    <div id="url8">worldsun.fr</div>
+    <img id="conseil" src="assets/conseiller.webp"/>
+  </div>
+
+  <!-- ============ 3D three.js : canevas avant ============ -->
+  <canvas id="c3f" class="clip layer" data-start="0" data-duration="27.5" data-track-index="17" width="1080" height="1920"></canvas>
+
+  <!-- flash blanc + grain -->
+  <div id="fx" class="clip layer" data-start="0" data-duration="27.5" data-track-index="15" style="pointer-events:none">
+    <div id="flash"></div>
+    <svg id="grain" width="1160" height="2000"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+  </div>
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+const $ = s => document.querySelector(s);
+const tl = gsap.timeline({ paused: true });
+const IN = (id,t,o={}) => tl.fromTo(id,{y:60,opacity:0,filter:"blur(14px)"},Object.assign({y:0,opacity:1,filter:"blur(0px)",duration:.38,ease:"power3.out"},o),t);
+const POP = (id,t,o={}) => tl.fromTo(id,{scale:1.7,opacity:0,filter:"blur(24px)"},Object.assign({scale:1,opacity:1,filter:"blur(0px)",duration:.42,ease:"back.out(2)"},o),t);
+const OUT = (ids,t,o={}) => tl.to(ids,Object.assign({y:-220,opacity:0,filter:"blur(18px)",duration:.28,ease:"power3.in",stagger:.03},o),t);
+gsap.set(["#k3","#k5","#k6","#kwh","#gchip","#btn"],{xPercent:-50});
+gsap.set([".sol",".badge","#carte","#logo8"],{xPercent:-50,yPercent:-50});
+gsap.set("#conseil",{transformOrigin:"30% 100%"});
+
+/* ---------- fonds : dérive permanente ---------- */
+tl.to("#cl1",{x:260,duration:27.5,ease:"none"},0);
+tl.to("#cl2",{x:-300,duration:27.5,ease:"none"},0);
+tl.to("#cl3",{x:220,duration:27.5,ease:"none"},0);
+tl.fromTo("#champ",{x:0},{x:-420,duration:27.5,ease:"none"},0);
+tl.to("#grain",{x:-40,y:-40,duration:27.5,ease:"steps(330)"},0);
+tl.fromTo("#rays",{rotation:0},{rotation:70,duration:17.2,ease:"none"},5.9);
+tl.to("#cb1",{x:260,y:-200,duration:17,ease:"sine.inOut"},5.9);
+tl.to("#cb2",{x:-260,y:220,duration:17,ease:"sine.inOut"},5.9);
+tl.fromTo("#flash",{opacity:.9},{opacity:0,duration:.3,ease:"power2.out"},0);
+
+/* ---------- S1 : lever de soleil (0 - 2,3 s) ; soleil, anneaux et rubans en 3D ---------- */
+tl.fromTo("#champ",{y:220},{y:0,duration:1.1,ease:"power3.out"},0);
+tl.fromTo(["#cl1","#cl2"],{opacity:0},{opacity:.55,duration:.8},.1);
+IN("#h1a",.4);
+POP("#h1b",.62);
+tl.to("#h1",{scale:1.05,duration:1.2,ease:"sine.inOut"},.9);
+// la caméra « monte » : le texte et le champ descendent, le ciel du jour remplace l'aube
+tl.to(["#h1a","#h1b"],{y:420,opacity:0,filter:"blur(16px)",duration:.32,ease:"power3.in",stagger:.03},1.9);
+tl.to("#skyDawn",{opacity:0,duration:.6,ease:"power1.inOut"},1.9);
+tl.to("#champ",{y:140,duration:.6,ease:"power2.inOut"},1.9);
+
+/* ---------- S2 : chaque rayon devient énergie (2,15 - 6 s) ; panneau 3D ---------- */
+IN("#h2a",2.4);
+POP("#h2b",2.58);
+tl.to(["#h2a","#h2b"],{y:-70,opacity:0,filter:"blur(14px)",duration:.22,ease:"power3.in",stagger:.03},3.95);
+IN("#h2c",4.12,{duration:.3});
+POP("#h2d",4.32,{duration:.45});
+tl.to("#h2d",{scale:1.08,duration:.22,yoyo:true,repeat:1,ease:"sine.inOut"},4.95);
+tl.to(["#h2c","#h2d"],{y:300,opacity:0,filter:"blur(18px)",duration:.26,ease:"power3.in",stagger:.03},5.55);
+tl.to("#champ",{y:420,duration:.5,ease:"power3.in"},5.45);
+tl.to("#flash",{opacity:1,duration:.12,ease:"power2.in"},5.85);
+tl.to("#flash",{opacity:0,duration:.35,ease:"power2.out"},5.97);
+
+/* ---------- S3 : réalisations, clé en main (5,95 - 9,05 s) ---------- */
+(function(){
+  const ph=[...document.querySelectorAll(".ph")], n=ph.length, R=560;
+  // chaque photo est posée sur un cylindre : rotateY(a) translateZ(R)
+  ph.forEach((p,i)=>{p.style.transform="rotateY("+(i*360/n)+"deg) translateZ("+R+"px)";});
+  const st={a:0,r:R,s:.2,o:0};
+  const place=()=>{ph.forEach((p,i)=>{p.style.transform="rotateY("+(i*360/n+st.a)+"deg) translateZ("+st.r+"px)";});
+    $("#car").style.transform="scale("+st.s+")";$("#car").style.opacity=st.o;};
+  tl.fromTo(st,{a:-140,s:.25,o:0,r:200},{a:-40,s:1,o:1,r:R,duration:.7,ease:"power3.out",onUpdate:place},6.0);
+  tl.to(st,{a:40,duration:2.0,ease:"none",onUpdate:place},6.7);
+  tl.to(st,{a:400,r:60,s:.15,duration:.42,ease:"power3.in",onUpdate:place},8.62);
+  tl.to(st,{o:0,duration:.1,onUpdate:place},8.94);
+  tl.call(place,null,5.96);
+})();
+tl.fromTo("#carStage",{filter:"blur(0px)"},{filter:"blur(8px)",duration:.4,ease:"power3.in"},8.62);
+tl.fromTo("#k3",{y:-80,opacity:0,scale:.7},{y:0,opacity:1,scale:1,duration:.4,ease:"back.out(2.4)"},6.1);
+[["#w3a",6.12,6.7],["#w3b",6.72,7.3],["#w3c",7.32,7.84]].forEach(([id,a,b])=>{
+  tl.fromTo(id,{y:90,opacity:0,filter:"blur(16px)",scale:1.15},{y:0,opacity:1,filter:"blur(0px)",scale:1,duration:.26,ease:"power3.out"},a);
+  tl.to(id,{y:-90,opacity:0,filter:"blur(16px)",duration:.16,ease:"power3.in"},b-.12);
+});
+tl.fromTo("#cle",{opacity:0,scale:1.4,filter:"blur(20px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:.42,ease:"back.out(1.8)"},7.86);
+tl.fromTo("#cle .check",{scale:0,rotation:-90},{scale:1,rotation:0,duration:.4,ease:"back.out(3)"},7.95);
+(function(){const p=$("#ck");const L=p.getTotalLength();gsap.set(p,{strokeDasharray:L,strokeDashoffset:L});tl.to(p,{strokeDashoffset:0,duration:.3,ease:"power2.out"},8.12);})();
+tl.to("#cle",{scale:1.05,duration:.22,yoyo:true,repeat:1,ease:"sine.inOut"},8.3);
+OUT(["#k3","#cle"],8.66,{y:-160});
+// le crème s'efface en iris : le ciel de jour réapparaît autour de la batterie
+tl.fromTo("#cream",{clipPath:"circle(150% at 50% 46%)"},{clipPath:"circle(0% at 50% 46%)",duration:.4,ease:"power3.in",immediateRender:false},8.72);
+
+/* ---------- S4 : MyLight, jour puis nuit (8,95 - 14,5 s) ; boîtier, flux d'énergie, neige en 3D ---------- */
+tl.fromTo("#champ",{y:420},{y:120,duration:.6,ease:"power3.out",immediateRender:false},8.95);
+IN("#h4a",9.15);
+POP("#h4b",9.4,{duration:.45});
+tl.to("#h4b",{scale:1.06,duration:.3,yoyo:true,repeat:1,ease:"sine.inOut"},10.1);
+tl.to(["#h4a","#h4b"],{y:-70,opacity:0,filter:"blur(14px)",duration:.22,ease:"power3.in",stagger:.03},10.72);
+tl.fromTo("#kwh",{y:80,opacity:0,scale:.6},{y:-250,opacity:1,scale:1,duration:.45,ease:"back.out(2)"},10.85);
+tl.to("#kwh",{scale:1.05,duration:.2,yoyo:true,repeat:3,ease:"sine.inOut"},11.4);
+tl.to("#kwh",{y:-330,opacity:0,filter:"blur(12px)",duration:.25,ease:"power3.in"},12.3);
+// la nuit tombe
+tl.to("#skyNight",{opacity:1,duration:.55,ease:"power2.inOut"},12.4);
+tl.to(["#cl1","#cl2","#cl3"],{opacity:.08,duration:.5},12.4);
+tl.to("#champ",{filter:"brightness(.28) saturate(.6)",duration:.55},12.4);
+tl.fromTo("#moon",{y:180,opacity:0},{y:0,opacity:1,duration:.7,ease:"power3.out"},12.55);
+tl.fromTo(".star",{scale:0,opacity:0},{scale:1,opacity:1,duration:.3,stagger:.04,ease:"back.out(3)"},12.6);
+tl.to(".star",{opacity:.4,duration:.25,yoyo:true,repeat:3,stagger:.05,ease:"sine.inOut"},13.1);
+tl.fromTo("#house",{opacity:0,y:60,scale:.6},{opacity:1,y:0,scale:1,duration:.45,ease:"back.out(2)"},12.7);
+tl.to(["#win1","#win2"],{fill:"#ffc93c",duration:.2,stagger:.15},13.35);
+IN("#h4c",12.72);
+POP("#h4d",13.3,{duration:.42});
+tl.to("#house",{y:-14,duration:.35,yoyo:true,repeat:1,ease:"sine.inOut"},13.6);
+OUT(["#h4c","#h4d","#house"],14.12,{y:-200});
+// l'aube revient : iris crème depuis le bas
+tl.fromTo("#cream",{clipPath:"circle(0% at 50% 100%)"},{clipPath:"circle(150% at 50% 100%)",duration:.42,ease:"power3.in",immediateRender:false},14.12);
+
+/* ---------- S5 : solutions (14,35 - 17,65 s) ---------- */
+tl.fromTo("#k5",{y:-80,opacity:0,scale:.7},{y:0,opacity:1,scale:1,duration:.4,ease:"back.out(2.4)"},14.5);
+(function(){
+  const T=[14.55,15.48,16.38];
+  ["#so1","#so2","#so3"].forEach((id,i)=>{
+    tl.fromTo(id,{x:900,rotationY:-60,rotationZ:8,scale:.8,opacity:0,filter:"blur(16px)"},{x:0,rotationY:-8,rotationZ:0,scale:1,opacity:1,filter:"blur(0px)",duration:.5,ease:"back.out(1.4)"},T[i]);
+    tl.to(id,{rotationY:8,y:-16,duration:.8,ease:"sine.inOut"},T[i]+.5);
+    if(i<2){ // la carte suivante pousse celle-ci vers l'arrière gauche
+      tl.to(id,{x:-330-(1-i)*0,scale:.62,rotationY:34,opacity:.75,duration:.45,ease:"power3.inOut"},T[i+1]);
+      if(i===0) tl.to(id,{x:-430,scale:.5,opacity:.45,duration:.45,ease:"power3.inOut"},T[2]);
+    }
+    tl.fromTo("#l5"+(i+1),{y:80,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.32,ease:"power3.out"},T[i]+.08);
+    if(i<2) tl.to("#l5"+(i+1),{y:-60,opacity:0,filter:"blur(12px)",duration:.18,ease:"power3.in"},T[i+1]-.06);
+  });
+  // éventail final puis envol vers le haut
+  tl.to("#so3",{x:300,scale:.62,rotationY:-30,duration:.35,ease:"power3.inOut"},17.0);
+  tl.to("#so2",{x:0,scale:.72,rotationY:0,opacity:1,duration:.35,ease:"power3.inOut"},17.0);
+  tl.to("#so1",{x:-300,scale:.62,rotationY:30,opacity:1,duration:.35,ease:"power3.inOut"},17.0);
+  tl.to(["#so1","#so2","#so3"],{y:-1500,filter:"blur(14px)",duration:.4,ease:"power3.in",stagger:.04},17.28);
+  OUT(["#k5","#l53"],17.25,{y:-300});
+})();
+tl.fromTo("#greenBg",{clipPath:"inset(100% 0% 0% 0%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:.42,ease:"power3.inOut"},17.3);
+
+/* ---------- S6 : garanties (17,55 - 21,5 s) ---------- */
+tl.fromTo("#gr1",{rotation:0,scale:.8},{rotation:90,scale:1.1,duration:4.2,ease:"none"},17.3);
+tl.fromTo("#gr2",{rotation:0},{rotation:-60,duration:4.2,ease:"none"},17.3);
+tl.fromTo("#k6",{y:-80,opacity:0,scale:.7},{y:0,opacity:1,scale:1,duration:.4,ease:"back.out(2.4)"},17.65);
+// garantie décennale
+tl.fromTo("#bGar",{scale:0,rotationY:-540,opacity:0},{scale:1,rotationY:0,opacity:1,duration:.7,ease:"back.out(1.4)"},17.72);
+tl.to("#bGar",{y:-14,rotation:2,duration:.35,yoyo:true,repeat:1,ease:"sine.inOut"},18.45);
+tl.fromTo("#l61",{y:80,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.32,ease:"power3.out"},17.95);
+tl.to("#l61",{y:-60,opacity:0,filter:"blur(12px)",duration:.2,ease:"power3.in"},18.85);
+tl.to("#bGar",{x:-300,y:-440,scale:.42,duration:.45,ease:"power3.inOut"},18.88);
+tl.to("#k6",{y:-60,opacity:0,duration:.22,ease:"power3.in"},18.8);
+tl.fromTo("#bExp",{x:300,y:-440,scale:0,opacity:0},{scale:.42,opacity:1,duration:.4,ease:"back.out(2)"},19.1);
+// SAV 7j/7 + avis Google
+tl.fromTo("#bSav",{scale:0,rotationY:540,opacity:0},{scale:1,rotationY:0,opacity:1,duration:.6,ease:"back.out(1.5)"},18.98);
+tl.to("#bSav",{scale:1.05,duration:.25,yoyo:true,repeat:1,ease:"sine.inOut"},19.6);
+tl.fromTo("#gchip",{y:120,opacity:0,scale:.6},{y:0,opacity:1,scale:1,duration:.45,ease:"back.out(2)"},19.35);
+tl.to("#bSav",{y:-440,scale:.42,duration:.45,ease:"power3.inOut"},20.12);
+tl.to("#gchip",{y:-80,opacity:0,filter:"blur(12px)",duration:.22,ease:"power3.in"},20.1);
+// partout en France
+tl.fromTo("#carte",{scale:0,rotation:-90,opacity:0},{scale:1,rotation:0,opacity:1,duration:.55,ease:"back.out(1.6)"},20.22);
+tl.to("#carte",{rotation:6,duration:1.1,ease:"sine.inOut"},20.77);
+tl.fromTo("#l63",{y:80,opacity:0,filter:"blur(14px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.32,ease:"power3.out"},20.35);
+tl.to(["#bGar","#bExp","#bSav"],{y:-1300,duration:.38,ease:"power3.in",stagger:.03},21.12);
+tl.to("#carte",{scale:.3,y:-500,opacity:0,filter:"blur(14px)",duration:.35,ease:"power3.in"},21.15);
+OUT("#l63",21.12,{y:-300});
+tl.fromTo("#greenBg",{clipPath:"inset(0% 0% 0% 0%)"},{clipPath:"inset(0% 0% 100% 0%)",duration:.38,ease:"power3.in",immediateRender:false},21.15);
+
+/* ---------- S7 : moment calme (21,4 - 22,9 s) ---------- */
+(function(){const c=$("#sc7");const L=c.getTotalLength();gsap.set(c,{strokeDasharray:L,strokeDashoffset:L});tl.to(c,{strokeDashoffset:0,duration:.5,ease:"power2.out"},21.5);})();
+tl.fromTo("#sr7",{scale:.4,opacity:0,transformOrigin:"120px 120px"},{scale:1,opacity:1,duration:.4,ease:"back.out(2)"},21.75);
+tl.to("#sun7",{rotation:45,duration:1.4,ease:"none"},21.5);
+IN("#h7a",21.52,{duration:.45});
+tl.fromTo("#h7b",{scale:1.3,opacity:0,filter:"blur(22px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:.5,ease:"power3.out"},21.72);
+tl.to("#h7b",{scale:1.04,duration:.6,ease:"sine.inOut"},22.2);
+OUT(["#sun7","#h7a","#h7b"],22.62,{y:-160});
+tl.to("#cream",{yPercent:-100,duration:.4,ease:"power3.in"},22.68);
+// retour du ciel de jour et du champ pour la fin
+tl.to("#skyNight",{opacity:0,duration:.01},22.5);
+tl.to(["#cl1","#cl2","#cl3"],{opacity:.5,duration:.01},22.5);
+tl.to("#champ",{filter:"brightness(1) saturate(1)",y:0,duration:.01},22.5);
+tl.fromTo("#champ",{y:300},{y:0,duration:.7,ease:"power3.out",immediateRender:false},22.75);
+
+/* ---------- S8 : plan de fin (22,75 - 27,5 s) ---------- */
+tl.fromTo("#logo8",{scale:0,rotation:-200,opacity:0},{scale:1,rotation:0,opacity:1,duration:.7,ease:"back.out(1.6)"},22.95);
+tl.to("#logo8",{y:-14,rotation:2,duration:.6,yoyo:true,repeat:5,ease:"sine.inOut"},23.65);
+tl.fromTo("#tg1",{y:60,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},23.45);
+tl.fromTo("#tg2",{y:60,opacity:0,filter:"blur(12px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.35,ease:"power3.out"},23.62);
+tl.fromTo("#q8",{y:40,opacity:0},{y:0,opacity:1,duration:.35,ease:"power2.out"},23.95);
+tl.fromTo("#btn",{scale:0,opacity:0},{scale:1,opacity:1,duration:.45,ease:"back.out(2.2)"},24.4);
+tl.to("#btn",{scale:1.05,duration:.28,yoyo:true,repeat:5,ease:"sine.inOut"},24.9);
+tl.fromTo("#shine",{x:0},{x:1100,duration:.6,ease:"power2.inOut"},24.9);
+tl.fromTo("#shine",{x:0},{x:1100,duration:.5,ease:"power2.inOut",immediateRender:false},26.0);
+tl.fromTo("#url8",{y:40,opacity:0,filter:"blur(8px)"},{y:0,opacity:1,filter:"blur(0px)",duration:.38,ease:"power2.out"},24.75);
+tl.fromTo("#conseil",{y:0,rotation:-6},{y:-700,rotation:0,duration:.6,ease:"back.out(1.4)"},24.55);
+tl.to("#conseil",{y:-690,rotation:1.2,duration:.45,yoyo:true,repeat:3,ease:"sine.inOut"},25.15);
+
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+<script src="assets/scene3d.js"></script>
+</body>
+</html>
