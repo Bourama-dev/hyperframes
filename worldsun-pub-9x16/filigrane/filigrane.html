@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<style>
+/* Filigrane anti-réutilisation Axya Group : trame diagonale répétée (même style que la vidéo Artisan Bernard). */
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#wm{position:absolute;left:50%;top:50%;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;
+  transform:rotate(-22deg);display:flex;flex-direction:column;justify-content:space-around}
+.row{white-space:nowrap;font:800 58px/1 Montserrat,sans-serif;letter-spacing:.12em;
+  color:rgba(20,24,36,var(--a));-webkit-text-stroke:2px rgba(255,255,255,var(--a))}
+.row:nth-child(even){margin-left:-260px}
+</style></head><body>
+<div id="wm"></div>
+<script>
+const a=new URLSearchParams(location.search).get('a')||'0.05';
+document.documentElement.style.setProperty('--a',a);
+const wm=document.getElementById('wm');
+for(let i=0;i<16;i++){const r=document.createElement('div');r.className='row';
+ r.textContent=Array(9).fill('AXYAGROUP').join('     ');wm.appendChild(r);}
+</script></body></html>
