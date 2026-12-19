@@ -36,7 +36,8 @@ outils-son/.venv/bin/earshot describe whoosh.wav
 
 Puis demander à Claude : *« fais le sound design de ce rendu HyperFrames avec real-sfx »*.
 
-## Dans le conteneur cloud de Claude
+## Dans le cloud de Claude
 
-`api.openverse.org` et `huggingface.co` (modèles d'écoute d'earshot) y sont bloqués par le réseau,
-seule la partie « fabriquer des sons » d'earshot y marche. Ne jamais commiter de sons tiers dans ce repo public.
+L'environnement cloud « hyperframes » autorise `api.openverse.org` et `huggingface.co`, et installe earshot
+(`/usr/local/bin/earshot`) à chaque session. Real SFX est enregistré comme skill du compte (paquet sans les sons UI,
+à réinstaller avec `setup.py init --uisfx`). Ne jamais commiter de sons tiers dans ce repo public.
