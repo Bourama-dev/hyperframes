@@ -904,11 +904,31 @@ def cues():
           cue("whoosh", 13.95, -11, 0, "vers horloge"),
           cue("ting", 15.25, -11, 0, "horloge complète"),
           cue("whoosh", 16.25, -7, 0, "zoom"),
-          cue("success", 16.45, -5, 0, "100 % gratuit"),
+          cue("success", 16.45, -11, 0, "100 % gratuit"),
           cue("whoosh", 18.62, -12, 0, "vers signature"),
           cue("bubble", 19.3, -12, 0, "feuilles logo"),
-          cue("ting", 19.9, -8, 0, "cleavenir.com")]
+          cue("ting", 19.86, -12, 0, "cleavenir.com")]
     return c
+
+
+# Musique : « Future Bass » de prettyjohn1 (Pixabay, licence Pixabay, sans Content ID)
+# https://pixabay.com/music/future-bass-future-bass-523169/  140 BPM, temps = 0.035 + k * 60/140.
+# Montage sur les mesures : l'intro (montée sans basse) dure jusqu'au drop à 13.75 s de la source.
+# On répète 2 mesures de l'intro pour que le drop tombe sur « 100 % gratuit » (16.40 s du film),
+# puis, 2 mesures après le drop, on saute au dernier coup du morceau (54.89 s) posé sur l'apparition
+# de « cleavenir.com » : la queue du morceau sert de vraie fin.
+MUSIC = A / "music-pixabay-future-bass.mp3"
+
+
+def score():
+    beat = 60 / 140
+    bar = 4 * beat
+    f2 = round(6.112 * FPS)                     # retour en arrière de 2 mesures
+    src2 = 0.779 + f2 / FPS - 2 * bar
+    f3 = round((16.40 + 2 * bar) * FPS)         # 2 mesures après le drop
+    src3 = src2 + (f3 - f2) / FPS + 22 * bar    # dernier coup du morceau (54.89 s)
+    edits = [(0, 0.779), (f2, src2), (f3, src3)]
+    return st.music_cut(str(MUSIC), edits, DUR, FPS)
 
 
 def main():
@@ -933,7 +953,7 @@ def main():
                   threads=4, start=a.start, stop=a.stop,
                   check=lambda i: print(f"{i}/{int(DUR * FPS)}", flush=True) if i % 60 == 0 else None)
     if a.finish:
-        st.finish(a.picture, a.output, DUR, FPS, (str(A / "music.mp3"), 0.0), cues(), fade=0.9,
+        st.finish(a.picture, a.output, DUR, FPS, score(), cues(), fade=0.6,
                   lufs=-14.5, log=str(OUT / "cues.json"))
         print(a.output)
 

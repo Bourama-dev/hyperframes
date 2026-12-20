@@ -10,5 +10,5 @@ python film.py --render            # image seule (~2 min dans le cloud)
 python film.py --finish            # musique + bruitages, MP4 final dans out/
 ```
 
-Python : `/opt/cinetic/bin/python` (env cloud « hyperframes »). Police Outfit (OFL, Google Fonts). Musique : assets/music.mp3 (celle du projet offres-emploi). Cléo et logo : assets CléAvenir.
+Python : `/opt/cinetic/bin/python` (env cloud « hyperframes »). Police Outfit (OFL, Google Fonts). Musique (v2) : « Future Bass » de prettyjohn1, Pixabay (https://pixabay.com/music/future-bass-future-bass-523169/), licence Pixabay, pas de Content ID. Non versionnée (la licence interdit de la redistribuer seule) : la retélécharger dans assets/music-pixabay-future-bass.mp3. Montage sur la grille à 140 BPM dans `score()` : le drop tombe sur « 100 % gratuit », le dernier coup du morceau sur cleavenir.com. Cléo et logo : assets CléAvenir.
 Les exemples dans les cartes (Infirmier·e, BTS, Stage…) sont illustratifs, pas des captures de l'appli.
