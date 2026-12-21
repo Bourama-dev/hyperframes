@@ -19,3 +19,14 @@ Même format que la vidéo TikTok de référence (phrases courtes sur aplats, pa
 
     /opt/cinetic/bin/python film2.py --stills 0.8,2.9,4.6,6.6,7.6,9.6,11.8,14.5
     /opt/cinetic/bin/python film2.py --render --finish   # environ 1 min 30
+
+## film3.py : « Entretien demain » 25 s (21/12/2026)
+
+Nouvelle douleur : le stress de l'entretien (stage, alternance, premier emploi). Le trac (notification, cœur qui bat, « Et si je bloque ? », questions qui envahissent l'écran) implose sur le drop, puis la réponse : simulateur d'entretien avec Cléo, roue 3D des vraies questions, rapport détaillé, CV et lettre, coach la veille à 23h, le tracé cardiaque qui redevient calme et finit en coche, 100 % gratuit, signature.
+16 mesures à ≈153 BPM. Boosters : aberration chromatique sur les glitchs, flash au drop, éclats, plongée dans l'écran du téléphone, iris, confettis, flou de mouvement sur les coupes.
+
+    /opt/cinetic/bin/python film3.py --stills 0.9,4.2,7.0,11.8,16.6,22.3
+    /opt/cinetic/bin/python film3.py --render --finish   # environ 3 min 30
+
+Musique : « Sport - Sport Music » de prettyjohn1, Pixabay (https://pixabay.com/music/electronic-sport-sport-music-595094/), licence Pixabay, pas de Content ID. Non versionnée : la retélécharger dans assets/music-pixabay-sport.mp3. Bruitages ajoutés (cœur, glitch, riser, impact) générés hors ligne avec earshot.
+Les écrans (simulateur, rapport, questions) sont des illustrations, pas des captures de l'appli.
