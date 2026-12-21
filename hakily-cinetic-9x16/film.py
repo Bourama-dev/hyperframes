@@ -680,8 +680,8 @@ def chroma(rgb, d):
 
 
 # frappes Ctrl+C / Ctrl+V : de plus en plus serrées
-SLAMS = [b(4), b(4.5), b(5), b(5.25), b(5.5), b(5.625), b(5.75), b(5.875)]
-GLITCH_AT = [b(2), b(2.5), b(3), b(3.5)] + SLAMS[::2] + [b(6), b(7), b(7.5)]
+SLAMS = [b(5.5), b(5.875), b(6.25), b(6.5), b(6.75), b(6.875), b(7), b(7.125), b(7.25), b(7.375)]
+GLITCH_AT = [b(3)] + SLAMS[::2]
 
 
 def glitch(t):
@@ -689,14 +689,14 @@ def glitch(t):
     for a in GLITCH_AT:
         if a <= t < a + 0.13:
             g = max(g, 1 - (t - a) / 0.13)
-    if b(6.5) <= t < b(8):
-        g = max(g, 0.55 * ph(t, b(6.5), b(8)) ** 2)
+    if b(7.4) <= t < b(8):
+        g = max(g, 0.35 * ph(t, b(7.4), b(8)) ** 2)
     return g
 
 
 def flash(t):
     f = 0.0
-    for a, d, s in ((b(8), 0.34, 1.0), (b(29), 0.26, 0.7)):
+    for a, d, s in ((b(8), 0.34, 1.0), (b(28), 0.26, 0.7)):
         if a - 0.06 <= t < a:
             f = max(f, s * ph(t, a - 0.06, a))
         elif a <= t < a + d:
@@ -719,17 +719,17 @@ def scene(t, i=None):
     # ======== 0-8 temps : la douleur (la nuit, le copier-coller) ========
     if t < b(8):
         dark = True
-        red = 0.15 * ph(t, b(2), b(6)) + 0.6 * ph(t, b(6), b(8))
+        red = 0.15 * ph(t, b(3), b(6)) + 0.6 * ph(t, b(6.5), b(8))
         night(c, t, red=red, speed=1 + 4 * ei(ph(t, b(5), b(8))), sun=0.0)
         z = 1 + 0.035 * ph(t, 0, b(6)) + 0.14 * ei(ph(t, b(6), b(8)))
         imp = ei(ph(t, b(8) - 0.34, b(8)))
         c.save()
         push(c, z)
 
-        if t < b(2):
+        if t < b(3):
             # « 21h47 » + journée finie
             s = back(ph(t, 0.02, 0.4), 2.0)
-            dy = whip(t, b(2), 0.2, 1500)
+            dy = whip(t, b(3), 0.2, 1500)
             c.save()
             c.translate(0, dy)
             text_c(c, "MARDI · 21:47", 540, 520, 40, 600, 0xFF8FB4FF, eo(ph(t, 0.1, 0.4)), fam="Inter")
@@ -739,16 +739,16 @@ def scene(t, i=None):
             c.translate(-540, -760)
             clock_digits(c, t, "21:47", 760, 300, 1.0)
             c.restore()
-            row(c, t, [("w", ("Journée", 104, 500, WHITE), b(1)), ("w", ("finie ?", 104, 800, WHITE), b(1.5))], 1030)
+            row(c, t, [("w", ("Journée", 104, 500, WHITE), b(0.75)), ("w", ("finie ?", 104, 800, WHITE), b(1.25))], 1030)
             c.restore()
-        elif t < b(4):
+        elif t < b(5.5):
             # la pile de tâches qui tombe
-            dy = whip(t, b(2), 0.2, 1500) if t < b(2) + 0.25 else 0.0
+            dy = whip(t, b(3), 0.2, 1500) if t < b(3) + 0.25 else 0.0
             c.save()
             c.translate(0, dy)
-            row(c, t, [("w", ("Pas", 120, 500, WHITE), b(2)), ("w", ("la paperasse.", 120, 800, 0xFFFF8A8E), b(2.5))], 380)
+            row(c, t, [("w", ("Pas", 120, 500, WHITE), b(3)), ("w", ("la paperasse.", 120, 800, 0xFFFF8A8E), b(3.4))], 380)
             for k in range(5):
-                t_in = b(2.25) + k * P / 2
+                t_in = b(3.25) + k * P / 2
                 u = ph(t, t_in, t_in + 0.34)
                 if u <= 0:
                     continue
@@ -758,8 +758,12 @@ def scene(t, i=None):
                 bounce = 1 + 0.06 * math.sin(u * math.pi) * (u < 1)
                 task_card(c, t, k, 540 + dx, yy, rot * eo(u), bounce)
             c.restore()
-        elif t < b(6):
-            # Ctrl+C / Ctrl+V qui claquent de plus en plus vite
+        else:
+            # Ctrl+C / Ctrl+V qui claquent de plus en plus vite, puis « Tous les soirs. » et implosion
+            dy = whip(t, b(5.5), 0.2, 1500) if t < b(5.5) + 0.25 else 0.0
+            c.save()
+            c.translate(0, -dy)
+            push(c, 1 - imp, 540, 960)
             for k in range(5):
                 dx, rot = TASK_POS[k]
                 task_card(c, t, k, 540 + dx, 1450 - k * 175 + 4 * math.sin(t * 2 + k), rot, 0.92, a=0.35, dim=1.0)
@@ -771,45 +775,23 @@ def scene(t, i=None):
             press = math.exp(-max(0.0, t - SLAMS[last]) * 14)
             sc = 1 + 0.12 * press
             c.save()
-            c.translate(540, 520)
+            c.translate(540, 470)
             c.scale(sc, sc)
             text_c(c, word, 0, 0, 170, 800, WHITE, 1.0)
             c.restore()
-            keycap(c, 375, 960, "Ctrl", press * 0.8)
-            text_c(c, "+", 540, 980, 90, 500, 0xFF8FB4FF)
-            keycap(c, 705, 960, letter, press)
+            keycap(c, 375, 880, "Ctrl", press * 0.8)
+            text_c(c, "+", 540, 900, 90, 500, 0xFF8FB4FF)
+            keycap(c, 705, 880, letter, press)
             if press > 0.2:
-                ring(c, 705, 960, 160 + 220 * (1 - press), 6, CYAN, press * .6)
-            row(c, t, [("w", ("Et", 76, 500, 0xFF8FB4FF), b(4.5)),
-                       ("w", ("encore.", 76, 800, 0xFFFF8A8E), b(5))], 1260)
-        else:
-            # tous les soirs : l'horloge s'emballe puis implose
-            spin = 0.6 * ph(t, b(6), b(7)) + 3.2 * ei(ph(t, b(7), b(8)))
-            dy = whip(t, b(6), 0.2, 1500) if t < b(6) + 0.25 else 0.0
-            c.save()
-            c.translate(0, dy * -1)
-            cs = 1 - imp
-            c.save()
-            c.translate(540, 820)
-            c.scale(cs, cs)
-            c.rotate(-10 * imp * 20)
-            analog(c, t, 0, 0, 300, spin, 1.0, red)
+                ring(c, 705, 880, 160 + 220 * (1 - press), 6, CYAN, press * .6)
+            row(c, t, [("w", ("Tous", 110, 800, WHITE), b(6.25)),
+                       ("w", ("les soirs.", 110, 800, 0xFFFF8A8E), b(6.6))], 1280)
             c.restore()
-            yy = lerp(1300, 820, imp)
-            c.save()
-            c.translate(540, yy)
-            c.scale(1 - imp, 1 - imp)
-            c.translate(-540, -yy)
-            row(c, t, [("w", ("Tous", 100, 800, WHITE), b(6)), ("w", ("les soirs.", 100, 800, 0xFFFF8A8E), b(6.5))], yy)
-            c.restore()
-            c.restore()
-        c.restore()
-
     # ======== 8-10 : drop, Hakily automatise le répétitif ========
-    elif t < b(10):
+    elif t < b(11):
         paper(c, t)
         burst(c, t, b(8), 540, 1000)
-        dive = ei(ph(t, b(10) - 0.32, b(10)))
+        dive = ei(ph(t, b(11) - 0.32, b(11)))
         c.save()
         if dive > 0:          # plongée dans la tablette de la chouette
             sc = 1 + 7 * dive
@@ -833,17 +815,17 @@ def scene(t, i=None):
             c.drawRect(sk.Rect.MakeWH(W, H), ir)
 
     # ======== 10-14 : relie tes outils ========
-    elif t < b(14):
+    elif t < b(15.5):
         blue(c, t)
-        dx = whip(t, b(14), 0.22, 1300)
+        dx = whip(t, b(15.5), 0.22, 1300)
         c.save()
         c.translate(dx, 0)
-        push(c, 1 + 0.05 * ph(t, b(10), b(14)))
-        row(c, t, [("w", ("Relie", 116, 500, WHITE), b(10) + 0.02), ("w", ("tes outils", 116, 800, WHITE), b(10.5))], 330)
-        row(c, t, [("w", ("déjà utilisés.", 76, 500, 0xFFD8ECFF), b(12))], 470)
+        push(c, 1 + 0.05 * ph(t, b(11), b(15.5)))
+        row(c, t, [("w", ("Relie", 116, 500, WHITE), b(11) + 0.02), ("w", ("tes outils", 116, 800, WHITE), b(11.5))], 330)
+        row(c, t, [("w", ("déjà utilisés.", 76, 500, 0xFFD8ECFF), b(12.5))], 470)
         cx, cy = 540, 1130
-        hs = back(ph(t, b(10) + 0.1, b(10) + 0.5), 2.0)
-        rot = 0.25 * (t - b(10))
+        hs = back(ph(t, b(11) + 0.1, b(11) + 0.5), 2.0)
+        rot = 0.25 * (t - b(11))
         pos = []
         for k, (kind, lbl) in enumerate(TOOLS):
             ang = rot + k * 2 * math.pi / 5 - math.pi / 2
@@ -853,7 +835,7 @@ def scene(t, i=None):
             pos.append((x, y, depth, k, kind, lbl))
         # câbles + impulsions
         for x, y, depth, k, kind, lbl in pos:
-            t_in = b(10.5) + k * P / 2
+            t_in = b(11.5) + k * P / 2
             u = eo(ph(t, t_in, t_in + 0.3))
             if u <= 0:
                 continue
@@ -873,7 +855,7 @@ def scene(t, i=None):
                     disk(c, lerp(x, cx, q), lerp(y, cy, q), 26, 0xFFBFF4FF, 0.3, shadow=False)
         hub(c, t, cx, cy, 150 * hs, 1.0 if hs > 0 else 0.0)
         for x, y, depth, k, kind, lbl in sorted(pos, key=lambda p_: p_[2]):
-            t_in = b(10.5) + k * P / 2 + 0.2
+            t_in = b(11.5) + k * P / 2 + 0.2
             s = back(ph(t, t_in, t_in + 0.34), 2.2) * (0.78 + 0.3 * depth)
             if s <= 0.01:
                 continue
@@ -888,19 +870,19 @@ def scene(t, i=None):
         c.restore()
 
     # ======== 14-18 : une demande arrive, tout se range ========
-    elif t < b(18):
+    elif t < b(20):
         paper(c, t)
-        dx = whip(t, b(14), 0.22, 1300) if t < b(14) + 0.3 else 0.0
-        dive = ei(ph(t, b(18) - 0.32, b(18)))
+        dx = whip(t, b(15.5), 0.22, 1300) if t < b(15.5) + 0.3 else 0.0
+        dive = ei(ph(t, b(20) - 0.32, b(20)))
         c.save()
         c.translate(dx, 0)
         if dive > 0:
             push(c, 1 + 6 * dive, 540, 1500)
-        push(c, 1 + 0.04 * ph(t, b(14), b(18)))
-        row(c, t, [("w", ("Une", 100, 500, INK), b(14) + 0.02), ("w", ("demande", 100, 800, INK), b(14.5))], 260)
-        row(c, t, [("w", ("arrive…", 100, 500, INK), b(15))], 390)
+        push(c, 1 + 0.04 * ph(t, b(15.5), b(20)))
+        row(c, t, [("w", ("Une", 100, 500, INK), b(15.5) + 0.02), ("w", ("demande", 100, 800, INK), b(16))], 260)
+        row(c, t, [("w", ("arrive…", 100, 500, INK), b(16.5))], 390)
         # carte demande
-        u = eo5(ph(t, b(14.5), b(14.5) + 0.4))
+        u = eo5(ph(t, b(16), b(16) + 0.4))
         x0 = lerp(-600, 540, u)
         rect = sk.Rect.MakeXYWH(x0 - 440, 520, 880, 250)
         card(c, rect, 44, 1.0)
@@ -912,7 +894,7 @@ def scene(t, i=None):
         # flux vers 3 lignes cochées
         steps = [("table", "Ajoutée au suivi"), ("list", "Infos rangées"), ("sms", "Récap envoyé par SMS")]
         for j, (kind, lbl) in enumerate(steps):
-            t_in = b(15.5) + j * P * 0.75
+            t_in = b(17) + j * P * 0.75
             v = eo5(ph(t, t_in, t_in + 0.32))
             if v <= 0:
                 continue
@@ -931,77 +913,36 @@ def scene(t, i=None):
             if tq > 0:
                 disk(c, r2.right() - 70, y, 36 * back(tq, 2.4), 0xFF22C55E, v)
                 tick(c, r2.right() - 70, y, 36, eo(ph(t, t_in + 0.35, t_in + 0.6)))
-        row(c, t, [("w", ("Le suivi,", 88, 500, INK), b(17)), ("w", ("à jour.", 88, 800, INK), b(17.4), "grad")], 1600)
-        text_c(c, "Exemple d'automatisation", 540, 1730, 30, 500, SOFT, eo(ph(t, b(15.5), b(16))), fam="Inter")
+        row(c, t, [("w", ("Le suivi,", 88, 500, INK), b(18.5)), ("w", ("à jour.", 88, 800, INK), b(18.9), "grad")], 1600)
+        text_c(c, "Exemple d'automatisation", 540, 1730, 30, 500, SOFT, eo(ph(t, b(17), b(17.5))), fam="Inter")
         c.restore()
         if dive > 0:
             cv = sk.Paint(Color=alpha(INK2, ei(ph(dive, 0.4, 1))))
             c.drawRect(sk.Rect.MakeWH(W, H), cv)
 
     # ======== 18-22 : toi ton métier, Hakily le répétitif ========
-    elif t < b(22):
+    elif t < b(24):
         dark = True
-        night(c, t, red=0.0, speed=0.35, sun=eo(ph(t, b(18), b(19))), horizon=1300)
-        dy = whip(t, b(22), 0.22, 1700)
+        night(c, t, red=0.0, speed=0.35, sun=eo(ph(t, b(20), b(21))), horizon=1300)
+        dy = whip(t, b(24), 0.22, 1700)
         c.save()
         c.translate(0, dy)
-        push(c, 1 + 0.05 * ph(t, b(18), b(22)))
-        clock_digits(c, t, "19:00", 330, 150, eo(ph(t, b(18), b(18.5))), cols=[0xFFBFE8FF, WHITE, 0xFFBFF4FF])
-        row(c, t, [("w", ("Toi,", 84, 500, WHITE), b(18.5)), ("chip", (124, 124, chip_hat), b(19)),
-                   ("w", ("ton métier.", 84, 800, WHITE), b(19.25))], 620, gap=24)
-        row(c, t, [("w", ("Hakily,", 84, 500, WHITE), b(20)), ("chip", (124, 124, chip_owl), b(20.5)),
-                   ("w", ("le répétitif.", 84, 800, 0xFF7FE7FF), b(20.75))], 800, gap=24)
+        push(c, 1 + 0.05 * ph(t, b(20), b(24)))
+        clock_digits(c, t, "19:00", 330, 150, eo(ph(t, b(20), b(20.5))), cols=[0xFFBFE8FF, WHITE, 0xFFBFF4FF])
+        row(c, t, [("w", ("Toi,", 84, 500, WHITE), b(20.5)), ("chip", (124, 124, chip_hat), b(21)),
+                   ("w", ("ton métier.", 84, 800, WHITE), b(21.25))], 620, gap=24)
+        row(c, t, [("w", ("Hakily,", 84, 500, WHITE), b(22)), ("chip", (124, 124, chip_owl), b(22.5)),
+                   ("w", ("le répétitif.", 84, 800, 0xFF7FE7FF), b(22.75))], 800, gap=24)
         c.restore()
 
     # ======== 22-26 : sur mesure ========
-    elif t < b(26):
-        paper(c, t)
-        dy = -whip(t, b(22), 0.22, 1700) * -1 if t < b(22) + 0.25 else 0.0
-        c.save()
-        c.translate(0, dy)
-        push(c, 1 + 0.04 * ph(t, b(22), b(26)))
-        hs = back(ph(t, b(22), b(22) + 0.4), 2.0)
-        if hs > 0:
-            c.save()
-            c.translate(540, 360)
-            c.scale(hs, hs)
-            text_c(c, "Sur mesure.", 0, 0, 138, 800, grad=GRAD)
-            c.restore()
-        items = [("hat", "Conçu autour de", "ton activité"), ("relance", "Relie les outils", "déjà utilisés"),
-                 ("list", "Périmètre défini", "ensemble")]
-        for j, (kind, l1, l2) in enumerate(items):
-            t_in = b(22.75) + j * P * 0.75
-            u = ph(t, t_in, t_in + 0.42)
-            if u <= 0:
-                continue
-            y = 700 + j * 250
-            flip = eo5(u)
-            c.save()
-            c.translate(540, y + 6 * math.sin(t * 2 + j))
-            c.scale(1, max(0.02, flip))          # retournement 3D d'entrée
-            c.rotate((1 - flip) * (-8 if j % 2 else 8))
-            r2 = sk.Rect.MakeXYWH(-450, -100, 900, 200)
-            card(c, r2, 48, 1.0)
-            tile(c, kind, -450 + 110, 0, 60, 1.0)
-            text_l(c, l1, -450 + 210, -30, 46, 500, MIST)
-            text_l(c, l2, -450 + 210, 32, 52, 700, INK, fam="Lexend")
-            c.restore()
-        owl(c, 900, 1920 + 40, 520, scale=back(ph(t, b(24.5), b(24.5) + 0.4), 1.8), rot=-8 + 4 * math.sin(t * 2.4))
-        c.restore()
-        ir = ei(ph(t, b(26) - 0.3, b(26)))
-        if ir > 0:
-            p = sk.Paint(AntiAlias=True)
-            p.setShader(sk.GradientShader.MakeLinear([(0, 0), (W * .6, H)], GRAD2))
-            c.drawCircle(900, 1700, 2300 * ir, p)
-
-    # ======== 26-29 : appel découverte ========
-    elif t < b(29):
+    elif t < b(28):
         blue(c, t)
-        grow = ei(ph(t, b(29) - 0.3, b(29)))
+        grow = ei(ph(t, b(28) - 0.3, b(28)))
         c.save()
-        push(c, 1 + 0.05 * ph(t, b(26), b(29)))
-        row(c, t, [("w", ("Appel", 130, 500, WHITE), b(26) + 0.02)], 420)
-        row(c, t, [("w", ("découverte", 140, 800, WHITE), b(26.5))], 580)
+        push(c, 1 + 0.05 * ph(t, b(24), b(28)))
+        row(c, t, [("w", ("Appel", 130, 500, WHITE), b(24) + 0.02)], 420)
+        row(c, t, [("w", ("découverte", 140, 800, WHITE), b(24.5))], 580)
         chips = ["30 min", "Gratuit", "Sans engagement"]
         cw_ = [font(600, 44, "Inter").measureText(x) + 70 for x in chips]
         x_ = 540 - (sum(cw_) + 2 * 22) / 2
@@ -1010,7 +951,7 @@ def scene(t, i=None):
             xs.append(x_ + wv / 2)
             x_ += wv + 22
         for j, lab in enumerate(chips):
-            s = back(ph(t, b(27) + j * P / 2, b(27) + j * P / 2 + 0.34), 2.2)
+            s = back(ph(t, b(25) + j * P / 2, b(25) + j * P / 2 + 0.34), 2.2)
             if s <= 0:
                 continue
             f = font(600, 44, "Inter")
@@ -1024,8 +965,8 @@ def scene(t, i=None):
             text_c(c, lab, 0, 0, 44, 600, WHITE, fam="Inter")
             c.restore()
         # bouton + doigt qui tape
-        bs = back(ph(t, b(27.25), b(27.25) + 0.4), 1.8)
-        tap = b(28.25)
+        bs = back(ph(t, b(25.25), b(25.25) + 0.4), 1.8)
+        tap = b(26.75)
         press = math.exp(-max(0.0, t - tap) * 10) if t >= tap else 0.0
         if bs > 0:
             c.save()
@@ -1050,7 +991,7 @@ def scene(t, i=None):
             if t >= tap:
                 ring(c, 540 + 240, 1150, 60 + 260 * eo(ph(t, tap, tap + 0.5)), 8, WHITE, .7 * (1 - ph(t, tap, tap + 0.5)))
             # curseur (doigt) qui arrive et tape
-            fu = eo5(ph(t, b(27.6), tap))
+            fu = eo5(ph(t, b(26.1), tap))
             fx, fy = lerp(980, 790, fu), lerp(1700, 1190, fu) + 14 * press
             if grow < 0.5:
                 disk(c, fx, fy, 44 * (1 - 0.15 * press), WHITE, .95)
@@ -1061,9 +1002,9 @@ def scene(t, i=None):
     else:
         c.clear(WHITE)
         paper(c, t)
-        u = eo5(ph(t, b(29), b(29) + 0.5))
+        u = eo5(ph(t, b(28), b(28) + 0.5))
         c.save()
-        push(c, 1 + 0.05 * ph(t, b(29), DUR))
+        push(c, 1 + 0.05 * ph(t, b(28), DUR))
         lg = img("logo-hakily-light.png", 250)
         lw = lg.width()
         ls = lerp(0.6, 1.0, u)
@@ -1071,25 +1012,28 @@ def scene(t, i=None):
         c.translate(540, 620 + (1 - u) * 60)
         c.scale(ls, ls)
         # révélation par balayage
-        c.clipRect(sk.Rect.MakeLTRB(-lw / 2 - 20, -150, -lw / 2 - 20 + (lw + 40) * eo(ph(t, b(29) + 0.05, b(29) + 0.6)), 150))
+        c.clipRect(sk.Rect.MakeLTRB(-lw / 2 - 20, -150, -lw / 2 - 20 + (lw + 40) * eo(ph(t, b(28) + 0.05, b(28) + 0.6)), 150))
         p = sk.Paint(AntiAlias=True)
         p.setAlphaf(u)
         c.drawImage(lg, -lw / 2, -lg.height() / 2, sk.SamplingOptions(sk.CubicResampler.Mitchell()), p)
         c.restore()
-        row(c, t, [("w", ("Décroche", 76, 500, INK), b(30)), ("w", ("tes soirées.", 76, 800, INK), b(30.5), "grad")], 880)
-        pa = back(ph(t, b(33), b(33) + 0.35), 1.8)
+        row(c, t, [("w", ("Décroche", 76, 500, INK), b(28.75)), ("w", ("tes soirées.", 76, 800, INK), b(29.25), "grad")], 880)
+        pa = back(ph(t, b(30.5), b(30.5) + 0.35), 1.8)
         if pa > 0:
             c.save()
             c.translate(540, 1040)
-            c.scale(pa, pa)
+            hit = math.exp(-max(0.0, t - b(33)) * 6) if t >= b(33) else 0.0
+            c.scale(pa * (1 + 0.1 * hit), pa * (1 + 0.1 * hit))
+            if hit > 0.02:
+                ring(c, 0, 0, 240 + 200 * (1 - hit), 5, BLUE, 0.5 * hit)
             c.drawRoundRect(sk.Rect.MakeLTRB(-230, -52, 230, 52), 52, 52, grad_paint(-230, 230))
             text_c(c, "hakily.fr", 0, 0, 52, 700, WHITE)
             c.restore()
-        owl(c, 540, 1830 + 10 * math.sin(t * 2.5), 640, scale=back(ph(t, b(31), b(31) + 0.45), 1.8),
+        owl(c, 540, 1830 + 10 * math.sin(t * 2.5), 640, scale=back(ph(t, b(29.5), b(29.5) + 0.45), 1.8),
             rot=3 * math.sin(t * 1.8))
         c.restore()
         # le bouton blanc qui a envahi l'écran se retire en cercle
-        rv = 1 - eo(ph(t, b(29), b(29) + 0.35))
+        rv = 1 - eo(ph(t, b(28), b(28) + 0.35))
         if rv > 0:
             p = sk.Paint(AntiAlias=True)
             p.setShader(sk.GradientShader.MakeLinear([(0, 0), (W * .6, H)], GRAD2))
@@ -1108,7 +1052,7 @@ def scene(t, i=None):
     return np.clip(rgb, 0, 255).astype(np.uint8)
 
 
-CUTS = [b(2), b(4), b(6), b(8), b(10), b(14), b(18), b(22), b(26), b(29)]
+CUTS = [b(3), b(5.5), b(8), b(11), b(15.5), b(20), b(24), b(28)]
 
 
 def samples(t):
@@ -1148,56 +1092,50 @@ def cue(name, t, db=-6, pan=0.0, action="", onset=None):
 def cues():
     key = "key" if "key" in SFX else "click"
     out = [cue("bubble", 0.05, -12, 0, "21:47"),
-           cue("whoosh", b(2) - 0.16, -12, 0, "fouet")]
+           cue("whoosh", b(3) - 0.16, -12, 0, "fouet")]
     for k in range(5):
-        out.append(cue("snap", b(2.25) + k * P / 2 + 0.3, -12, TASK_POS[k][0] / 200, f"tâche {k + 1}"))
-    for k in range(3):
-        out.append(cue("glitch", GLITCH_AT[k + 1], -15, 0, "glitch"))
+        out.append(cue("snap", b(3.25) + k * P / 2 + 0.3, -12, TASK_POS[k][0] / 200, f"tâche {k + 1}"))
+    out.append(cue("glitch", GLITCH_AT[0], -15, 0, "glitch"))
+    out.append(cue("whoosh", b(5.5) - 0.16, -12, 0, "fouet"))
     for k, s_ in enumerate(SLAMS):
         out.append(cue(key, s_, -8, 0.25 if k % 2 else -0.25, "Ctrl+C" if k % 2 == 0 else "Ctrl+V"))
-    out.append(cue("whoosh", b(6) - 0.16, -12, 0, "fouet"))
-    tk = "tick" if "tick" in SFX else "click"
-    for k in range(6):
-        out.append(cue(tk, b(6) + k * P / 3 * (1 - k * 0.08), -14, 0, "horloge"))
     out.append(cue("riser", b(8), -10, 0, "montée vers le drop", onset=2450))
     out.append(cue("boom", b(8), -6, 0, "drop"))
     out.append(cue("bubble", b(8.75), -14, 0, "automatise"))
-    out.append(cue("whoosh", b(10) - 0.25, -11, 0, "plongée tablette"))
+    out.append(cue("whoosh", b(11) - 0.25, -11, 0, "plongée tablette"))
     for k in range(5):
-        out.append(cue("bubble", b(10.5) + k * P / 2 + 0.22, -15, [-.4, .4, .3, -.3, 0][k], f"outil {k + 1}"))
-    out.append(cue("scan", b(12), -18, 0, "flux"))
-    out.append(cue("whoosh", b(14) - 0.16, -11, 0, "fouet"))
-    out.append(cue("click", b(14.5) + 0.3, -13, -0.2, "demande"))
+        out.append(cue("bubble", b(11.5) + k * P / 2 + 0.22, -15, [-.4, .4, .3, -.3, 0][k], f"outil {k + 1}"))
+    out.append(cue("scan", b(12.5), -18, 0, "flux"))
+    out.append(cue("whoosh", b(15.5) - 0.16, -11, 0, "fouet"))
+    out.append(cue("click", b(16) + 0.3, -13, -0.2, "demande"))
     for j in range(3):
-        out.append(cue("ting", b(15.5) + j * P * 0.75 + 0.3, -13, 0.3, f"coche {j + 1}"))
-    out.append(cue("whoosh", b(18) - 0.25, -12, 0, "plongée"))
-    out.append(cue("snap", b(19), -12, -0.2, "casque"))
-    out.append(cue("bubble", b(20.5), -12, 0.2, "chouette"))
-    out.append(cue("whoosh", b(22) - 0.16, -11, 0, "fouet"))
+        out.append(cue("ting", b(17) + j * P * 0.75 + 0.3, -13, 0.3, f"coche {j + 1}"))
+    out.append(cue("whoosh", b(20) - 0.25, -12, 0, "plongée"))
+    out.append(cue("snap", b(21), -12, -0.2, "casque"))
+    out.append(cue("bubble", b(22.5), -12, 0.2, "chouette"))
+    out.append(cue("whoosh", b(24) - 0.16, -11, 0, "fouet"))
     for j in range(3):
-        out.append(cue("snap", b(22.75) + j * P * 0.75 + 0.1, -13, 0, f"carte {j + 1}"))
-    out.append(cue("whoosh", b(26) - 0.25, -12, 0, "iris"))
-    for j in range(3):
-        out.append(cue("bubble", b(27) + j * P / 2 + 0.05, -13, [-.4, 0, .4][j], "pastille"))
-    out.append(cue("click", b(28.25), -8, 0.25, "tap"))
-    out.append(cue("whoosh", b(29) - 0.2, -10, 0, "bouton plein écran"))
-    out.append(cue("success", b(29) + 0.05, -11, 0, "logo"))
-    out.append(cue("ting", b(33), -12, 0, "hakily.fr"))
+        out.append(cue("bubble", b(25) + j * P / 2 + 0.05, -13, [-.4, 0, .4][j], "pastille"))
+    out.append(cue("click", b(26.75), -8, 0.25, "tap"))
+    out.append(cue("whoosh", b(28) - 0.2, -10, 0, "bouton plein écran"))
+    out.append(cue("success", b(28) + 0.05, -11, 0, "logo"))
+    out.append(cue("ting", b(30.5), -12, 0, "hakily.fr"))
+    out.append(cue("snap", b(33), -14, 0, "dernier coup"))
     return out
 
 
 # Musique : « Synthwave Electronic » de prettyjohn1 (Pixabay, licence Pixabay, sans Content ID)
 # https://pixabay.com/music/synthwave-synthwave-electronic-646013/  85 BPM (temps 0,7062 s),
 # drop à 12,05 s de la source, dernier coup à 49,48 s puis queue.
-# Le film commence dans l'intro pour que le drop tombe sur b(8) = « Hakily », puis à b(29)
-# (signature) on saute 7 mesures plus loin : le dernier coup du morceau tombe sur b(33) = hakily.fr.
+# Le film commence dans l'intro pour que le drop tombe sur b(8) = « Hakily », puis à b(28)
+# (signature) on saute 7 mesures plus loin : le dernier coup du morceau tombe sur b(33).
 MUSIC = A / "music-pixabay-synthwave.mp3"
 
 
 def score():
     o1 = DROP_SRC - b(8)
     o2 = o1 + 7 * 4 * P
-    f2 = round(b(29) * FPS)
+    f2 = round(b(28) * FPS)
     return st.music_cut(str(MUSIC), [(0, o1), (f2, o2 + f2 / FPS)], DUR, FPS)
 
 
