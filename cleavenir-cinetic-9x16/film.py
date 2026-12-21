@@ -912,7 +912,7 @@ def cues():
 
 
 # Musique : « Future Bass » de prettyjohn1 (Pixabay, licence Pixabay, sans Content ID)
-# https://pixabay.com/music/future-bass-future-bass-523169/  140 BPM, temps = 0.035 + k * 60/140.
+# https://pixabay.com/music/electronic-future-bass-494562/  140 BPM, temps = 0.035 + k * 60/140.
 # Montage sur les mesures : l'intro (montée sans basse) dure jusqu'au drop à 13.75 s de la source.
 # On répète 2 mesures de l'intro pour que le drop tombe sur « 100 % gratuit » (16.40 s du film),
 # puis, 2 mesures après le drop, on saute au dernier coup du morceau (54.89 s) posé sur l'apparition

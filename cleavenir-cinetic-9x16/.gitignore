@@ -1,2 +1,3 @@
 out/
 assets/music-pixabay-*.mp3
+__pycache__/
