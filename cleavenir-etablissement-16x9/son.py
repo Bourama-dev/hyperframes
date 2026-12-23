@@ -7,21 +7,22 @@ def dec(f,af=None,ch=1):
     c=['ffmpeg','-v','error','-i',f]+(['-af',af] if af else [])+['-ac',str(ch),'-ar',str(R),'-f','f32le','-']
     a=np.frombuffer(sp.run(c,capture_output=True,check=True).stdout,np.float32).astype(np.float64)
     return a.reshape(-1,ch)
-START={'l00':.6,'l01':5.85,'l02':8.4,'l03':11.5,'l04':16.35,'l05':23.3,'l06':25.2,'l07':32.15,'l08a':36.4,'l08b':38.75,'l09':46.3,'l10':52.5,'l11':55.8}
-TEMPO=.86
+START={'l00':.6,'l01':6.3,'l02':8.4,'l03':11.5,'l04':16.35,'l05':23.3,'l06':25.2,'l07':32.15,'l08a':36.4,'l08b':38.85,'l09':46.3,'l10':52.5,'l11':55.8}
+# ElevenLabs « Ophélie » (débit naturel) ; VOIX=assets/voix TEMPO=.86 pour l'ancienne voix pocket-tts
+VOIX=os.environ.get('VOIX','assets/voix-elevenlabs'); TEMPO=float(os.environ.get('TEMPO',1))
 v=np.zeros((D*R,1)); win={}
 for k,t in START.items():
-    a=dec(f'assets/voix/{k}.wav')
+    a=dec(f'{VOIX}/{k}.wav')
     e=np.convolve(abs(a[:,0]),np.ones(480)/480,'same'); i=np.where(e>10**(-45/20)*max(1e-9,e.max())*2)[0]
     a=a[max(0,i[0]-3600):i[-1]+2400]
     wf.write('build/_t.wav',R,a.astype(np.float32))
-    a=dec('build/_t.wav',f'rubberband=tempo={TEMPO}:formant=preserved:pitchq=quality,highpass=f=75,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=4200:t=q:w=1:g=1.5')
+    a=dec('build/_t.wav',('' if TEMPO==1 else f'rubberband=tempo={TEMPO}:formant=preserved:pitchq=quality,')+'highpass=f=75')
     loud=np.sqrt(np.mean(a[abs(a)>.02]**2)); a=a*(.13/loud)
     n=int(.03*R); a[:n]*=np.linspace(0,1,n)[:,None]; a[-n:]*=np.linspace(1,0,n)[:,None]
     s=int(t*R); v[s:s+len(a)]+=a; win[k]=[t,round(t+len(a)/R,2)]
 print(win); json.dump(win,open('build/voix.json','w'))
 wf.write('build/voix_brute.wav',R,v.astype(np.float32))
-v=dec('build/voix_brute.wav','acompressor=threshold=0.09:ratio=2.6:attack=8:release=140:makeup=1.3')[:D*R]
+v=dec('build/voix_brute.wav','acompressor=threshold=0.12:ratio=2:attack=10:release=160:makeup=1.2')[:D*R]
 # musique : 120 BPM, temps à n+0,21 s ; coupe de 24 s (12 mesures) à 52 s
 m=dec(MUS,ch=2); o=int(.21*R); A=m[o:]; cut=52*R; sk=24*R; x=int(.03*R)
 mm=np.zeros((D*R,2)); mm[:cut]=A[:cut]; tail=A[cut+sk:cut+sk+8*R]; mm[cut:cut+len(tail)]=tail

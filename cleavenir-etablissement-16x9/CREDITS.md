@@ -12,7 +12,7 @@ Licence de contenu Pixabay (https://pixabay.com/service/license-summary/) : usag
 
 ## Son
 - Musique : « Corporate Ambient », AtlasAudio, https://pixabay.com/music/corporate-corporate-ambient-625699/ (licence Pixabay, non enregistrée au Content ID le 23/12/2026).
-- Voix off : voix de synthèse Kyutai Pocket TTS, voix « estelle » (modèle CC-BY 4.0, voix CC0).
+- Voix off : voix de synthèse ElevenLabs (modèle eleven_v4), voix féminine « Ophélie - Narratrice chaleureuse ». L'usage commercial demande une formule ElevenLabs payante.
 - Bruitages : sons déjà utilisés dans les autres vidéos du studio.
 
 ## Polices

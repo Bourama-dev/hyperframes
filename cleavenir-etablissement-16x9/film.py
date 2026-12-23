@@ -82,12 +82,12 @@ def cursor(c,x,y,press=0,a=1):
     c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(0xFF000000,.28*a),MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle,2.5)))
     c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(NAVY,a))); c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(WHITE,a),Style=sk.Paint.kStroke_Style,StrokeWidth=1.5)); c.restore()
 # ---- sous-titres
-SUB=[(.55,5.5,["Dans le public, on compte 1 147 élèves","pour un psychologue de l’Éducation nationale."]),(5.75,8.0,["Comment accompagner chacun ?"]),
+SUB=[(.55,6.1,["Dans le public, on compte 1 147 élèves","pour un psychologue de l’Éducation nationale."]),(6.2,8.0,["Comment accompagner chacun ?"]),
 (8.3,11.2,["Qui a un projet ? Qui n’en a aucun ?"]),(11.4,14.9,["Souvent, on le découvre au moment des vœux."]),
-(16.2,19.75,["CléAvenir est une plateforme IA","qui aide chaque élève à trouver sa voie,"]),(19.75,22.7,["et votre équipe à le suivre."]),
-(23.2,25.0,["Vous partagez un code."]),(25.1,27.95,["L’élève crée son compte,","passe le test d’orientation,"]),(27.95,31.7,["puis explore des métiers et des formations."]),
-(32.05,33.3,["Une question ?"]),(33.3,36.0,["Cléo, son coach IA, lui répond."]),
-(36.3,38.6,["De votre côté, un tableau de bord :"]),(38.6,41.95,["qui a passé le test, son profil,","son métier numéro un,"]),(41.95,45.7,["et les tendances de l’établissement."]),
+(16.2,20.25,["CléAvenir est une plateforme IA","qui aide chaque élève à trouver sa voie,"]),(20.25,22.7,["et votre équipe à le suivre."]),
+(23.2,25.0,["Vous partagez un code."]),(25.1,28.2,["L’élève crée son compte,","passe le test d’orientation,"]),(28.2,31.7,["puis explore des métiers et des formations."]),
+(32.05,33.1,["Une question ?"]),(33.1,36.0,["Cléo, son coach IA, lui répond."]),
+(36.3,38.75,["De votre côté, un tableau de bord :"]),(38.75,42.4,["qui a passé le test, son profil,","son métier numéro un,"]),(42.4,45.7,["et les tendances de l’établissement."]),
 (46.2,48.2,["Vous voyez qui n’a pas encore commencé,"]),(48.2,51.7,["et vous préparez mieux chaque entretien."]),
 (52.4,55.6,["CléAvenir aide vos équipes à agir plus tôt."]),(55.7,59.98,["Répondez à cet e-mail pour voir une démonstration."])]
 def subs(c,t):
