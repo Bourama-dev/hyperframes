@@ -274,7 +274,10 @@ def s5(c,t):
     light(c,t); e=eo(ph(t,31.85,32.6))
     c.drawCircle(480,560,330*back(e,.8) if e else 0,sk.Paint(AntiAlias=True,Shader=sk.GradientShader.MakeLinear([(200,300),(760,860)],[0xFFE0E7FF,0xFFC7F5E6])))
     cleo(c,'ordinateur',480,880+260*(1-e),640,1.6*math.sin(t*2.2),1,1+.008*math.sin(t*4.4))
-    a=eo(ph(t,32.2,32.8)); text(c,'Cléo, ',480-tw('Cléo, le coach IA',78,700)/2,170,78,700,INDIGO,a); text(c,'le coach IA',480-tw('Cléo, le coach IA',78,700)/2+tw('Cléo, ',78,700),170,78,700,NAVY,a)
+    a=eo(ph(t,32.2,32.8)); w1=tw('Cléo, ',78,700); x0=120; text(c,'Cléo, ',x0,170,78,700,INDIGO,a); text(c,'le coach IA',x0+w1,170,78,700,NAVY,a)
+    g=back(ph(t,32.6,33.0),1.2) # Cléo est une option payante pour l'établissement
+    if g>0:
+        xo=x0+tw('Cléo, le coach IA',78,700)+30; wo=tw('En option',42,700)+56; c.save(); c.translate(xo+wo/2,143); c.scale(g,g); rr(c,-wo/2,-36,wo,72,36,GREEN); text(c,'En option',0,15,42,700,NAVY,1,'c'); c.restore()
     im=img(C+'11-cleo-question-et-reponse.png'); g=back(ph(t,32.35,32.8),1.0); fl=4*math.sin(t*1.8)
     if g>0: # question de l'élève
         K=.53; w,h=1137*K,356*K; c.save(); c.translate(1810,60+h+fl); c.scale(g,g); c.translate(-w,-h)
