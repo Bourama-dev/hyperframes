@@ -1,13 +1,13 @@
 """Voix + musique + bruitages -> build/master.wav (48 kHz), build/voix.json (fenêtres de parole)."""
 import subprocess as sp, numpy as np, json, os, scipy.io.wavfile as wf
 from scipy.signal import butter, sosfilt
-R=48000; D=60; os.makedirs('build',exist_ok=True)
+R=48000; D=82; os.makedirs('build',exist_ok=True)
 MUS=os.environ.get('MUSIQUE','build/atlas.mp3')
 def dec(f,af=None,ch=1):
     c=['ffmpeg','-v','error','-i',f]+(['-af',af] if af else [])+['-ac',str(ch),'-ar',str(R),'-f','f32le','-']
     a=np.frombuffer(sp.run(c,capture_output=True,check=True).stdout,np.float32).astype(np.float64)
     return a.reshape(-1,ch)
-START={'l00':.6,'l01':6.3,'l02':8.4,'l03':11.5,'l04':16.35,'l05':23.3,'l06':25.2,'l07':32.15,'l08a':36.4,'l08b':38.85,'l09':46.3,'l10':52.5,'l11':55.8}
+START={'l00':.6,'l01':6.3,'l02':8.4,'l03':11.5,'l04':16.35,'l05':23.3,'l06':25.2,'lcv':31.15,'l07':39.15,'l08a':43.4,'l08b':45.85,'l09':53.3,'lrg':59.3,'l10':74.5,'l11':77.8}
 # ElevenLabs « Ophélie » (débit naturel) ; VOIX=assets/voix TEMPO=.86 pour l'ancienne voix pocket-tts
 VOIX=os.environ.get('VOIX','assets/voix-elevenlabs'); TEMPO=float(os.environ.get('TEMPO',1))
 v=np.zeros((D*R,1)); win={}
@@ -23,8 +23,8 @@ for k,t in START.items():
 print(win); json.dump(win,open('build/voix.json','w'))
 wf.write('build/voix_brute.wav',R,v.astype(np.float32))
 v=dec('build/voix_brute.wav','acompressor=threshold=0.12:ratio=2:attack=10:release=160:makeup=1.2')[:D*R]
-# musique : 120 BPM, temps à n+0,21 s ; coupe de 24 s (12 mesures) à 52 s
-m=dec(MUS,ch=2); o=int(.21*R); A=m[o:]; cut=52*R; sk=24*R; x=int(.03*R)
+# musique : 120 BPM, temps à n+0,21 s ; coupe de 2 s (1 mesure) à 74 s
+m=dec(MUS,ch=2); o=int(.21*R); A=m[o:]; cut=74*R; sk=2*R; x=int(.03*R)
 mm=np.zeros((D*R,2)); mm[:cut]=A[:cut]; tail=A[cut+sk:cut+sk+8*R]; mm[cut:cut+len(tail)]=tail
 f=np.linspace(0,1,x)[:,None]; mm[cut-x:cut]=mm[cut-x:cut]*(1-f)+A[cut+sk-x:cut+sk]*f
 g=np.full(D*R,.42)                      # niveau hors voix

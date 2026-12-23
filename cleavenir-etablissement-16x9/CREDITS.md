@@ -1,4 +1,4 @@
-# Images, sons et licences : vidéo « espace établissement CléAvenir » (60 s)
+# Images, sons et licences : vidéo « espace établissement CléAvenir » (82 s)
 
 ## Vidéos libres de droits
 Licence de contenu Pixabay (https://pixabay.com/service/license-summary/) : usage commercial permis, sans mention obligatoire. Les fichiers ne doivent pas être redistribués seuls, ni laisser croire que les personnes filmées soutiennent la marque.
@@ -23,3 +23,8 @@ Captures CléAvenir fournies le 23/12/2026, établissement et élèves fictifs. 
 
 ## Chiffre
 1 147 élèves pour 1 psychologue dans le public : Cour des comptes, rapport public annuel 2025 (source affichée à l'image).
+
+## Cartes (plans « CV, offres » et « données protégées »)
+- Régions de France, outre-mer comprise : gregoiredavid/france-geojson, https://github.com/gregoiredavid/france-geojson (INSEE et IGN Admin Express, Licence Ouverte Etalab), simplifiées.
+- Pays d'Europe : Natural Earth 1:50m, https://www.naturalearthdata.com (domaine public).
+- CV, lettre, bouclier, base de données et schéma GAR : illustrations originales, ce ne sont pas des captures de la plateforme.

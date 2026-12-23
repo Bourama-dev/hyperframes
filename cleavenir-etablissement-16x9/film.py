@@ -3,7 +3,9 @@ python film.py stills 1,2.5,...   |  python film.py seg I0 I1 out.mp4  | python 
 """
 import sys, math, json, subprocess as sp, functools
 import numpy as np, skia as sk, cv2
-W,H,FPS,D=1920,1080,25,60
+W,H,FPS,D=1920,1080,25,82
+T1,DEC2=58.5,22.0  # plan « données protégées » : la fin d'origine (51,75 s) est décalée de 22 s
+T0,DEC=31.0,7.0   # plan « CV, offres » inséré à 31 s : le reste de la chronologie d'origine est décalé de 7 s
 A='assets/'; C=A+'captures/'
 INDIGO,GREEN,NAVY,WHITE,GRAY=0xFF4F46E5,0xFF1DD1A1,0xFF0F172A,0xFFFFFFFF,0xFF64748B
 def al(c,a): return (int(max(0,min(1,a))*(c>>24))<<24)|(c&0xFFFFFF)
@@ -90,10 +92,11 @@ SUB=[(.55,6.1,["Dans le public, on compte 1 147 élèves","pour un psychologue d
 (36.3,38.75,["De votre côté, un tableau de bord :"]),(38.75,42.4,["qui a passé le test, son profil,","son métier numéro un,"]),(42.4,45.7,["et les tendances de l’établissement."]),
 (46.2,48.2,["Vous voyez qui n’a pas encore commencé,"]),(48.2,51.7,["et vous préparez mieux chaque entretien."]),
 (52.4,55.6,["CléAvenir aide vos équipes à agir plus tôt."]),(55.7,59.98,["Répondez à cet e-mail pour voir une démonstration."])]
+SUB=[(a,min(b,30.95),L) if a<T0 else (a+DEC,min(b+DEC,T1),L) if a<51.75 else (a+DEC2,b+DEC2,L) for a,b,L in SUB]+[(59.3,62.4,['Les données de vos élèves','sont précieuses.']),(62.45,64.95,['Notre base de données','est hébergée en Europe,']),(64.95,68.2,['et la plateforme est conçue','pour respecter le RGPD.']),(68.3,71.1,['Nous préparons aussi','notre raccordement au GAR,']),(71.1,73.5,['pour être accessible','depuis votre ENT.'])]+[(31.1,34.15,['Il crée aussi son CV','et sa lettre de motivation,']),(34.15,38.75,['et consulte établissements, métiers','et offres d’emploi partout en France.'])]
 def subs(c,t):
     for a,b,L in SUB:
         if a<=t<b:
-            o=min(ph(t,a,a+.12),1-ph(t,b-.08,b) if b<59.9 else 1); sz=38; lh=50; n=len(L); w=max(tw(s,sz,600,'Inter') for s in L)+64; h=n*lh+24
+            o=min(ph(t,a,a+.12),1-ph(t,b-.08,b) if b<D-.1 else 1); sz=38; lh=50; n=len(L); w=max(tw(s,sz,600,'Inter') for s in L)+64; h=n*lh+24
             y=1010-h
             rr(c,(W-w)/2,y,w,h,18,0xFF0B1022,.86*o)
             for i,s in enumerate(L): text(c,s,W/2,y+12+lh*i+38,sz,600,WHITE,o,'c','Inter')
@@ -269,6 +272,179 @@ def s4(c,t):
         if g>0:
             s=back(g,1.0); w=w0; h=w*src[3]/src[2]; x,y=PX+dx,PY+dy
             c.save(); c.translate(x+w/2,y+h/2+6*math.sin(t*1.7)); c.scale(s,s); shadow(c,-w/2,-h/2,w,h,26,.26,34,20); draw(c,img(C+CAP[k]+'.png'),src,(-w/2,-h/2,w,h),1,26); rr(c,-w/2,-h/2,w,h,26,0xFFE0E7FF,1,2); c.restore()
+# ---- plan ajouté : CV, lettre, établissements, métiers, offres
+_FR=json.load(open(A+'france.json')); DOM=['Guadeloupe','Martinique','Guyane','La Réunion','Mayotte']; VIOLET=0xFF7C3AED
+def _path(polys,k,ox,oy):
+    p=sk.Path()
+    for q in polys: p.addPoly([(ox+x*k,oy+y*k) for x,y in q],True)
+    return p
+def _box(L): xs=[x for q in L for x,_ in q]; ys=[y for q in L for _,y in q]; return min(xs),min(ys),max(xs),max(ys)
+_m=[q for n,v in _FR.items() if n not in DOM for q in v]; _b=_box(_m); MK=780/(_b[3]-_b[1]); MX,MY=970-_b[0]*MK,70-_b[1]*MK
+REG=[(n,_path(v,MK,MX,MY),(_box(v)[0]*MK+MX)) for n,v in _FR.items() if n not in DOM]
+DP=[]
+for i,n in enumerate(DOM):
+    b=_box(_FR[n]); k=74/max(b[2]-b[0],b[3]-b[1]); cx,cy=1838,170+i*140; DP.append((n,cx,cy,_path(_FR[n],k,cx-(b[0]+b[2])/2*k,cy-(b[1]+b[3])/2*k)))
+def geo(lon,lat): k=math.cos(math.radians(46.5)); return lon*k*MK+MX,-math.degrees(math.log(math.tan(math.pi/4+math.radians(lat)/2)))*k*MK+MY
+PINS=[[(2.35,48.86),(-1.55,47.22),(5.37,43.6),(7.6,48.5),(1.44,43.6),(-3.6,48.3),(3.06,50.5)],[(1.9,47.9),(4.84,45.76),(-.6,44.84),(5.0,47.3),(-.4,49.1),(3.3,43.7),(9.1,42.2)],[(6.15,49.0),(1.25,45.8),(7.1,43.85),(-1.6,48.1),(.35,46.6),(3.1,45.75),(4.0,49.2),(-.3,43.3)]]
+def icon(c,k,x,y,s,col=WHITE,a=1):
+    P=sk.Paint(AntiAlias=True,Color=al(col,a)); c.save(); c.translate(x,y); c.scale(s,s)
+    if k==0: # établissement : toque
+        p=sk.Path(); p.addPoly([(0,-9),(15,-2),(0,5),(-15,-2)],True); c.drawPath(p,P); q=sk.Path(); q.addPoly([(-8,3),(0,7),(8,3),(8,8),(0,12),(-8,8)],True); c.drawPath(q,P); c.drawRect(sk.Rect.MakeXYWH(12,-1,2,10),P)
+    elif k==1: # métier : mallette
+        c.drawRoundRect(sk.Rect.MakeXYWH(-13,-6,26,17),3,3,P); c.drawRoundRect(sk.Rect.MakeXYWH(-5,-11,10,7),2,2,sk.Paint(AntiAlias=True,Color=al(col,a),Style=sk.Paint.kStroke_Style,StrokeWidth=2.6))
+    else: # offre : loupe
+        c.drawCircle(-2,-2,8,sk.Paint(AntiAlias=True,Color=al(col,a),Style=sk.Paint.kStroke_Style,StrokeWidth=3.4)); c.drawLine(4,4,11,11,sk.Paint(AntiAlias=True,Color=al(col,a),StrokeWidth=4,StrokeCap=sk.Paint.kRound_Cap))
+    c.restore()
+PC=[INDIGO,0xFF0FA97F,VIOLET]
+def pin(c,k,x,y,g,s=1):
+    if g<=0: return
+    c.save(); c.translate(x,y); c.scale(g*s,g*s); p=sk.Path(); p.addPoly([(-11,-17),(11,-17),(0,0)],True)
+    c.drawOval(sk.Rect.MakeXYWH(-12,-4,24,8),sk.Paint(AntiAlias=True,Color=0x33000000)); q=sk.Paint(AntiAlias=True,Color=PC[k]); c.drawPath(p,q); c.drawCircle(0,-30,21,q); icon(c,k,0,-30,.86); c.restore()
+def feuille(c,x,y,rot,titre,t,t0,cv,out):
+    e=eo(ph(t,t0,t0+.65)); 
+    if e<=0: return
+    c.save(); c.translate(x,y+900*(1-e)-1150*out+6*math.sin(t*1.6+x)); c.rotate(rot+(8 if cv else -8)*(1-e)); c.translate(-230,-325)
+    shadow(c,0,0,460,650,18,.24,36,24); rr(c,0,0,460,650,18,WHITE); rr(c,0,0,460,650,18,0xFFE0E7FF,1,2)
+    d=lambda i:eio(ph(t,t0+.35+i*.07,t0+.75+i*.07)) # chaque ligne s'écrit
+    bar=lambda i,x,y,w,h=12,col=0xFFE2E8F0: rr(c,x,y,max(h,w*d(i)),h,h/2,col) if d(i)>0 else None
+    if cv:
+        c.save(); c.clipRRect(sk.RRect.MakeRectXY(sk.Rect.MakeWH(460,650),18,18),True); c.drawRect(sk.Rect.MakeWH(460,150),sk.Paint(Color=INDIGO)); c.restore()
+        disk(c,84,84,46,WHITE); disk(c,84,72,17,0xFFA5B4FC); c.save(); c.clipPath(sk.Path.Circle(84,84,46),True); c.drawOval(sk.Rect.MakeXYWH(50,96,68,60),sk.Paint(AntiAlias=True,Color=0xFFA5B4FC)); c.restore()
+        text(c,titre,160,82,60,800,WHITE); bar(0,162,102,190,14,0xFFA5B4FC)
+        for b,(yy,col) in enumerate(((190,INDIGO),(340,GREEN),(490,VIOLET))):
+            bar(1+b*3,40,yy,130,16,col); bar(2+b*3,40,yy+36,380); bar(3+b*3,40,yy+62,320); bar(4+b*3,40,yy+88,350)
+    else:
+        text(c,titre[0],40,84,42,700,INDIGO); text(c,titre[1],40,130,42,700,INDIGO)
+        for i in range(12): bar(i,40,180+i*29+(i//4)*16,(380,366,376,210)[i%4])
+        u=ph(t,t0+1.25,t0+1.8)
+        if u>0: # signature
+            p=sk.Path(); p.moveTo(270,590)
+            for j in range(1,int(40*u)+1): z=j/40; p.lineTo(270+140*z,590-26*math.sin(z*15)*(1-z*.6))
+            c.drawPath(p,sk.Paint(AntiAlias=True,Color=NAVY,Style=sk.Paint.kStroke_Style,StrokeWidth=4,StrokeCap=sk.Paint.kRound_Cap,StrokeJoin=sk.Paint.kRound_Join))
+    c.restore()
+def s9(c,t):
+    light(c,t-DEC); q=eio(ph(t,T0,31.45))
+    if q<1: c.save(); c.translate(-W*q,0); s4(c,min(t,T0+.4)); c.restore()
+    sx=W*(1-q); out=eio(ph(t,34.0,34.65))
+    # 1. CV et lettre
+    if out<1:
+        c.save(); c.translate(sx,-0*out); a=1-ph(t,34.0,34.3)
+        for i,(l,t0,col) in enumerate((('Son CV',31.25,INDIGO),('et sa lettre',32.45,NAVY),('de motivation',32.6,NAVY))):
+            k=eo(ph(t,t0,t0+.55)); text(c,l,170,(400,520,630)[i]+24*(1-k),(120,96,96)[i],700,col,k*a)
+        c.restore()
+        feuille(c,1560,470,5,('Lettre','de motivation'),t,32.35,False,out); feuille(c,1085+230*(1-eio(ph(t,32.35,32.95))),480,-5,'CV',t,31.2,True,out)
+    # 2. la carte
+    if t>34.05:
+        for n,p,x0 in REG:
+            k=eo(ph(t,34.2+(x0-1010)/2600,34.75+(x0-1010)/2600))
+            if k>0:
+                b=p.getBounds(); c.save(); c.translate(b.centerX(),b.centerY()); c.scale(.6+.4*k,.6+.4*k); c.translate(-b.centerX(),-b.centerY())
+                c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(0xFFD5DAFB,k))); c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(WHITE,k),Style=sk.Paint.kStroke_Style,StrokeWidth=4,StrokeJoin=sk.Paint.kRound_Join)); c.restore()
+        for i,(n,cx,cy,p) in enumerate(DP):
+            k=eo(ph(t,34.6+i*.07,35.1+i*.07))
+            if k>0:
+                rr(c,cx-62,cy-54,124,126,18,WHITE,.85*k); c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(0xFFB9C1F7,k))); text(c,n,cx,cy+62,19,500,GRAY,k,'c','Inter')
+        TT=(34.9,35.87,36.45)
+        text(c,'Partout en France',150,250,88,700,NAVY,eo(ph(t,34.45,35.0)))
+        for k,(l,t0) in enumerate(zip(('Établissements','Métiers','Offres d’emploi'),TT)):
+            g=ph(t,t0-.1,t0+.3); y=390+k*142
+            if g>0:
+                z=back(g,1.1); c.save(); c.translate(205,y); c.scale(z,z); rr(c,-48,-48,96,96,28,PC[k]); icon(c,k,0,0,2); c.restore(); text(c,l,285+20*(1-eo(g)),y+22,66,600,NAVY,eo(g))
+            for j,(lo,la) in enumerate(PINS[k]):
+                x,y2=geo(lo,la); h=ph(t,t0+j*.06,t0+.4+j*.06); pin(c,k,x,y2-70*(1-eo(h))+2.5*math.sin(t*2.6+j+k),back(h,1.3),1.12)
+            h=ph(t,37.3+k*.12,37.7+k*.12)
+            for j in ((0,3),(2,),(1,4))[k]: pin(c,k,DP[j][1],DP[j][2]+8,back(h,1.3),.8)
+# ---- plan ajouté : données protégées, GAR
+_EU=json.load(open(A+'europe.json')); EK=19; EX,EY=1390-9*EK,455+57.5*EK
+EUP=sk.Path()
+for q in _EU: EUP.addPoly([(EX+x*EK,EY+y*EK) for x,y in q],True)
+def bouclier(c,x,y,s,a=1,fill=1,chk=1):
+    p=sk.Path(); p.moveTo(0,-100); p.cubicTo(28,-78,58,-70,86,-68); p.cubicTo(88,10,66,70,0,104); p.cubicTo(-66,70,-88,10,-86,-68); p.cubicTo(-58,-70,-28,-78,0,-100); p.close()
+    c.save(); c.translate(x,y); c.scale(s,s)
+    c.drawPath(p,sk.Paint(AntiAlias=True,Color=al(NAVY,.22*a),MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle,14)))
+    c.drawPath(p,sk.Paint(AntiAlias=True,Shader=sk.GradientShader.MakeLinear([(-80,-100),(80,100)],[al(0xFF6366F1,a),al(0xFF4338CA,a)])))
+    if chk>0:
+        q=sk.Path(); q.moveTo(-36,2); q.lineTo(-10,28); q.lineTo(38,-26); m=sk.PathMeasure(q,False); o=sk.Path(); m.getSegment(0,m.getLength()*chk,o,True)
+        c.drawPath(o,sk.Paint(AntiAlias=True,Color=al(GREEN,a),Style=sk.Paint.kStroke_Style,StrokeWidth=17,StrokeCap=sk.Paint.kRound_Cap,StrokeJoin=sk.Paint.kRound_Join))
+    c.restore()
+def base(c,x,y,s,t): # base de données : trois étages
+    c.save(); c.translate(x,y); c.scale(s,s)
+    c.drawOval(sk.Rect.MakeXYWH(-74,52,148,40),sk.Paint(AntiAlias=True,Color=0x380F172A,MaskFilter=sk.MaskFilter.MakeBlur(sk.kNormal_BlurStyle,9)))
+    for i in (2,1,0):
+        yy=-62+i*44; P=sk.Paint(AntiAlias=True,Color=(0xFF4F46E5,0xFF4338CA,0xFF3730A3)[i]); c.drawRect(sk.Rect.MakeXYWH(-64,yy,128,34),P); c.drawOval(sk.Rect.MakeXYWH(-64,yy+16,128,36),P)
+        c.drawOval(sk.Rect.MakeXYWH(-64,yy-18,128,36),sk.Paint(AntiAlias=True,Color=(0xFF818CF8,0xFF6366F1,0xFF4F46E5)[i])); disk(c,42,yy+22,5.5,GREEN,.55+.45*math.sin(t*5-i*1.3))
+    c.restore()
+def ligne(c,k,t0,t,l,y,ico,col):
+    g=ph(t,t0,t0+.4)
+    if g<=0: return
+    z=back(g,1.1); c.save(); c.translate(205,y); c.scale(z,z); rr(c,-48,-48,96,96,28,col); ico(c); c.restore()
+    for i,s in enumerate(l): text(c,s,285+20*(1-eo(g)),y+(22 if len(l)==1 else -8+58*i),60 if len(l)==1 else 52,600,NAVY,eo(g))
+def coche(c): 
+    q=sk.Path(); q.moveTo(-20,1); q.lineTo(-6,16); q.lineTo(21,-14); c.drawPath(q,sk.Paint(AntiAlias=True,Color=WHITE,Style=sk.Paint.kStroke_Style,StrokeWidth=9,StrokeCap=sk.Paint.kRound_Cap,StrokeJoin=sk.Paint.kRound_Join))
+def s10(c,t):
+    q=eio(ph(t,T1,T1+.6))
+    if q<1: s7(c,t-DEC)
+    c.save(); c.translate(W*(1-q),0); c.clipRect(sk.Rect.MakeWH(W,H)); light(c,t-DEC2)
+    o1=eio(ph(t,62.2,62.8)); o2=eio(ph(t,68.1,68.7))
+    # 1. données précieuses
+    if o1<1:
+        c.save(); c.translate(0,-1000*o1); a=1-ph(t,62.2,62.5)
+        for i,(l,t0,sz,col) in enumerate((('Les données',59.35,84,NAVY),('de vos élèves',59.75,84,NAVY),('sont précieuses',60.75,104,INDIGO))):
+            k=eo(ph(t,t0,t0+.55)); text(c,l,150,(370,470,600)[i]+24*(1-k),sz,700,col,k*a)
+        z=back(ph(t,59.2,59.8),.9); hit=math.exp(-7*max(0,t-61.05))*(t>61.05)
+        for i in range(3):
+            u=((t-59.6)/2.4+i/3)%1
+            if t>59.6: disk(c,1400,455,200+190*u,INDIGO,.10*(1-u))
+        L=(('Profil',1080,205),('Résultats',1720,235),('Analyses',1090,700),('Projet',1710,690))
+        for i,(l,x,y) in enumerate(L):
+            g=eo(ph(t,59.5+i*.14,60.1+i*.14)); m=eio(ph(t,60.55+i*.1,61.1+i*.1)) # les fiches rentrent dans le bouclier
+            if g<=0 or m>=1: continue
+            X=lerp(x+(80 if x>1400 else -80)*(1-g),1400,m); Y=lerp(y+8*math.sin(t*2+i),455,m); c.save(); c.translate(X,Y); c.scale(1-.8*m,1-.8*m)
+            shadow(c,-125,-58,250,116,22,.18*g,26,14); rr(c,-125,-58,250,116,22,WHITE,g); disk(c,-78,0,27,(INDIGO,GREEN,VIOLET,0xFF0FA97F)[i],.9*g); text(c,l,-36,-4,30,600,NAVY,g); rr(c,-36,14,110,10,5,0xFFE2E8F0,g); c.restore()
+        if z>0: bouclier(c,1400,455,2.1*z*(1+.05*hit),1,1,eio(ph(t,61.0,61.5)))
+        c.restore()
+    # 2. base hébergée en Europe, RGPD
+    if t>62.2 and o2<1:
+        c.save(); c.translate(-W*o2,1000*(1-o1)); x,y,w,h=1000,90,790,740
+        shadow(c,x,y,w,h,44,.16,44,24); rr(c,x,y,w,h,44,0xFFE9ECFF); c.save(); c.clipRRect(sk.RRect.MakeRectXY(sk.Rect.MakeXYWH(x,y,w,h),44,44),True)
+        z=1.10-.10*eo(ph(t,62.3,64.6))-.004*(t-64.6 if t>64.6 else 0); c.translate(1390,455); c.scale(z,z); c.translate(-1390,-455)
+        c.drawPath(EUP,sk.Paint(AntiAlias=True,Color=mixc(0xFFFFFFFF,0xFFC3C9FB,eio(ph(t,64.0,64.7))))); c.drawPath(EUP,sk.Paint(AntiAlias=True,Color=0xFFF4F5FF,Style=sk.Paint.kStroke_Style,StrokeWidth=2.4))
+        fx,fy=EX+8.68*EK,EY-math.degrees(math.log(math.tan(math.pi/4+math.radians(50.1)/2)))*EK
+        for i in range(3):
+            u=((t-64.3)/2.1+i/3)%1
+            if t>64.3: c.drawCircle(fx,fy,70+250*u,sk.Paint(AntiAlias=True,Color=al(INDIGO,.5*(1-u)),Style=sk.Paint.kStroke_Style,StrokeWidth=4))
+        g=ph(t,62.75,63.25)
+        if g>0: base(c,fx,fy-30-260*(1-eo(g)),1.25*back(g,.8),t)
+        c.restore()
+        g=back(ph(t,66.95,67.4),1.2)
+        if g>0: bouclier(c,1690,740,.86*g,1,1,eio(ph(t,67.15,67.5)))
+        for i,(l,t0,sz,col) in enumerate((('Base de données',62.7,74,NAVY),('hébergée en Europe',63.75,74,INDIGO))):
+            k=eo(ph(t,t0,t0+.5)); text(c,l,150,(270,362)[i]+20*(1-k),sz,700,col,k)
+        ligne(c,0,65.15,t,('Plateforme conçue','pour respecter le RGPD'),540,coche,0xFF0FA97F)
+        c.restore()
+    # 3. GAR et ENT
+    if t>68.1:
+        c.save(); c.translate(W*(1-o2),0)
+        k=eo(ph(t,68.45,69.0)); text(c,'Nous préparons notre raccordement au GAR',960,205+20*(1-k),70,700,NAVY,k,'c')
+        k=eo(ph(t,69.0,69.5)); s='En préparation'; w=tw(s,34,600)+92; rr(c,960-w/2,250,w,62,31,0xFFFEF3C7,k); disk(c,960-w/2+34,281,8,0xFFD97706,k*(.6+.4*math.sin(t*5))); text(c,s,960-w/2+56,293,34,600,0xFF92400E,k)
+        N=((400,69.3,'CléAvenir','La plateforme'),(960,70.35,'GAR','Gestionnaire d’accès aux ressources'),(1520,72.2,'Votre ENT','Espace numérique de travail'))
+        for a,b,t0 in ((560,800,70.0),(1120,1360,71.6)): # liaisons en pointillé : le raccordement n'est pas encore fait
+            u=eio(ph(t,t0,t0+.6))
+            if u>0:
+                c.drawLine(a,560,a+(b-a)*u,560,sk.Paint(AntiAlias=True,Color=0xFFA5B4FC,StrokeWidth=9,StrokeCap=sk.Paint.kRound_Cap,PathEffect=sk.DashPathEffect.Make([2,24],-t*40)))
+        for i,(x,t0,l,sub) in enumerate(N):
+            g=ph(t,t0,t0+.45)
+            if g<=0: continue
+            z=back(g,.9); c.save(); c.translate(x,560+4*math.sin(t*1.8+i)); c.scale(z,z); shadow(c,-120,-120,240,240,54,.2,40,22); rr(c,-120,-120,240,240,54,INDIGO if i==1 else WHITE)
+            if i==0: logo(c,0,0,170,1,1)
+            elif i==1: text(c,'GAR',0,30,84,700,WHITE,1,'c')
+            else: # écran d'ENT schématique
+                rr(c,-80,-62,160,108,14,0xFF312E81); rr(c,-70,-52,140,88,8,WHITE)
+                for j in range(6): rr(c,-60+j%3*43,-42+j//3*38,34,30,8,GREEN if (j==4 and t>72.7) else 0xFFC7D2FE)
+                rr(c,-100,52,200,14,7,0xFF312E81)
+            c.restore(); e=eo(g); text(c,l,x,752,44,700,NAVY,e,'c'); text(c,sub,x,798,28,500,GRAY,e,'c','Inter')
+        c.restore()
+    c.restore()
 # ---- plan 5 : Cléo
 def s5(c,t):
     light(c,t); e=eo(ph(t,31.85,32.6))
@@ -349,7 +525,7 @@ def s7(c,t):
 # ---- plan 8
 def s8(c,t):
     g=eio(ph(t,51.75,52.45))
-    if g<1: s7(c,t)
+    if g<1: s10(c,t+DEC2)
     c.save(); p=sk.Path(); p.addCircle(960,1080,2250*g); c.clipPath(p,True)
     c.drawRect(sk.Rect.MakeWH(W,H),sk.Paint(Shader=sk.GradientShader.MakeLinear([(0,0),(W,H)],[0xFF4F46E5,0xFF4338CA])))
     for x,y,r in((1500,480,520),(1500,480,380)): disk(c,x,y,r*eo(ph(t,52.1,52.9)),WHITE,.06)
@@ -366,12 +542,16 @@ def s8(c,t):
 def demo(c,t):
     if 23.3<t<24.3 or 36.5<t<48.8: 
         a=1; s='Données de démonstration, élèves fictifs'; w=tw(s,22,500,'Inter')+32; rr(c,W-w-28,1034,w,34,17,0xFF0B1022,.62*a); text(c,s,W-28-w/2,1059,22,500,WHITE,a,'c','Inter')
-CUTS=[8,15,23,31.9,35.95,46,51.75]
+CUTS=[8,15,23,T0,T0+.4]+[x+DEC for x in(31.9,35.95,46)]+[T1,T1+.6,51.75+DEC2]
 def scene(c,t):
+    if T0<=t<31.9+DEC: return s9(c,t)
+    if T1<=t<51.75+DEC2: return s10(c,t)
+    if t>=T0: t-=DEC if t<T1 else DEC2
     (s1 if t<8 else s2 if t<15 else s3 if t<23 else s4 if t<31.9 else s5 if t<35.95 else s6 if t<46 else s7 if t<51.75 else s8)(c,t)
 def raw(t,surf):
     c=surf.getCanvas(); c.clear(0xFF0F172A); c.save(); scene(c,t); c.restore(); return surf.toarray(colorType=sk.kRGBA_8888_ColorType)[:,:,:3]
-MOVE=[(15,16.1),(19.1,20.4),(22.4,25.2),(26.4,27),(28,28.6),(35.9,36.8),(37.3,39),(39.4,40),(41.85,42.5),(43,44),(44.7,45.6),(46,47.2),(48.7,49.4),(51.7,53)]
+MOVE_=[(15,16.1),(19.1,20.4),(22.4,25.2),(26.4,27),(28,28.6),(35.9,36.8),(37.3,39),(39.4,40),(41.85,42.5),(43,44),(44.7,45.6),(46,47.2),(48.7,49.4),(51.7,53)]
+MOVE=[(a,b) if b<T0 else (a+DEC,b+DEC) if b<51 else (a+DEC2,b+DEC2) for a,b in MOVE_]+[(T1,59.3),(62.2,63.1),(68.1,69)]+[(T0,31.7),(34,34.9)]
 def render(i,surf):
     t=i/FPS; n=12 if any(a<=t<=b for a,b in MOVE) else 1
     if n==1: f=raw(t,surf)
@@ -380,7 +560,7 @@ def render(i,surf):
         hi=min([D]+[x for x in CUTS if x>t+1e-6])
         for k in range(n): acc+=raw(min(hi-1e-4,max(lo,t+(k/n-.4)*.5/FPS)),surf)
         f=(acc/n+.5).astype(np.uint8)
-    o=sk.Surface(W,H); c=o.getCanvas(); c.drawImage(sk.Image.fromarray(np.dstack([f,np.full((H,W),255,np.uint8)]).copy(),colorType=sk.kRGBA_8888_ColorType),0,0); demo(c,t); subs(c,t)
+    o=sk.Surface(W,H); c=o.getCanvas(); c.drawImage(sk.Image.fromarray(np.dstack([f,np.full((H,W),255,np.uint8)]).copy(),colorType=sk.kRGBA_8888_ColorType),0,0); demo(c,t if t<T0 else t-DEC if t>=31.9+DEC else 0); subs(c,t)
     return o.toarray(colorType=sk.kRGBA_8888_ColorType)[:,:,:3].copy()
 def cover(play):
     s=sk.Surface(W,H); c=s.getCanvas(); light(c,1)
